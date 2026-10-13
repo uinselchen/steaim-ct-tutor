@@ -95,7 +95,7 @@ def summarize_step3_changes(draft):
     draft = draft if isinstance(draft, dict) else {}
     changes = draft.get("changes") if isinstance(draft.get("changes"), list) else []
     lines = []
-    for index, change in enumerate(changes[-8:], start=1):  #TODO: Why are only the last 8 changes considered?
+    for index, change in enumerate(changes[-8:], start=1):  #TODO: The 8 last changes is quite a short context window
         change = change if isinstance(change, dict) else {}
         title = str(change.get("title") or change.get("kind") or "Change").strip()
         reason = str(change.get("reason", "")).strip()
@@ -198,7 +198,6 @@ def extract_json_block(text):
 
 
 def repair_json_quotes(text):
-    #TODO: What does this do? There's some sus stuff in here. (E.g. the inner loop via next_index skips ahead, but then the outer loop will continue on at the same spot anyway?)
     if not text:
         return text
 
@@ -355,8 +354,7 @@ def parse_mistral_json_content(content, label, timeout):
         return {"error": f"Could not parse Mistral response as JSON: {error}", "raw": content}
 
 
-def maybe_retry_without_response_format(request_body, timeout, label):
-    #TODO: Why does function name contain "maybe"?
+def retry_without_response_format(request_body, timeout, label):
     response_format = request_body.pop("response_format", None)
     if response_format is None:
         return post_mistral_chat_completion(request_body, timeout)
@@ -457,7 +455,7 @@ def call_mistral_analysis(payload):
         log_message(f"[{label}] HTTPError {error.code}: {detail}")
         if error.code == 400 and "response_format" in detail:
             try:
-                response_data = maybe_retry_without_response_format(request_body, timeout, label)
+                response_data = retry_without_response_format(request_body, timeout, label)
                 log_message(f"[{label}] Response received after fallback, model={config.MISTRAL_MODEL}")
             except Exception as retry_error:
                 log_message(f"[{label}] Fallback request failed: {retry_error}")
@@ -563,7 +561,7 @@ def call_mistral_refinement(payload):
         log_message(f"[{label}] HTTPError {error.code}: {detail}")
         if error.code == 400 and "response_format" in detail:
             try:
-                response_data = maybe_retry_without_response_format(request_body, timeout, label)
+                response_data = retry_without_response_format(request_body, timeout, label)
                 log_message(f"[{label}] Response received after fallback, model={config.MISTRAL_MODEL}")
             except Exception as retry_error:
                 log_message(f"[{label}] Fallback request failed: {retry_error}")

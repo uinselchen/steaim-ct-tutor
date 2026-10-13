@@ -6242,7 +6242,7 @@ funktionsinventar:
   genaue_implementierung: quelltextreferenz[app/server/mistral_service.py], Zeilen 304–317
 - datei: app/server/mistral_service.py
   sprache: Python
-  name: maybe_retry_without_response_format
+  name: retry_without_response_format
   klasse: null
   zeile: 320
   ende: 328
@@ -6376,7 +6376,7 @@ funktionsinventar:
   - load_prompt_file
   - log_message
   - log_mistral_prompt
-  - maybe_retry_without_response_format
+  - retry_without_response_format
   - normalize_computational_thinking
   - parse_mistral_json_content
   - parsed.get
@@ -6459,7 +6459,7 @@ funktionsinventar:
   - load_prompt_file
   - log_message
   - log_mistral_prompt
-  - maybe_retry_without_response_format
+  - retry_without_response_format
   - parse_mistral_json_content
   - post_mistral_chat_completion
   - traceback.format_exc

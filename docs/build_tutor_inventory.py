@@ -101,7 +101,7 @@ build_mistral_request_body|Erstellt System-/User-Nachrichten mit Modell, Tempera
 post_mistral_chat_completion|Sendet JSON per urllib an konfigurierte API mit Bearer-Header und aufrufabhängigem Timeout.
 repair_mistral_json_with_model|Fordert bei lokal nicht reparierbarem JSON einmal eine Modellreparatur an.
 parse_mistral_json_content|Prüft auf JSON-Objekt, versucht lokale und bei Parsefehler Modellreparatur, liefert sonst Fehlerobjekt.
-maybe_retry_without_response_format|Wiederholt Anfrage ohne response_format und stellt anschließend den Request-Parameter wieder her.
+retry_without_response_format|Wiederholt Anfrage ohne response_format und stellt anschließend den Request-Parameter wieder her.
 format_context_range|Formatiert einen Von-/Bis-Bereich bzw. einen Unbekannt-Hinweis.
 build_ui_target_context|Baut normalisierten, vorrangigen Kontext aus Land, Fächern, Stufe, Alter, Besonderheiten und Sprache.
 build_analysis_context_summary|Stellt Lehrkraftkontext und Sprach-/Fachpriorität vor den vollständigen Analyse-Payload.
