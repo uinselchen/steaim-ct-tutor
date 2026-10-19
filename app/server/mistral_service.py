@@ -95,7 +95,7 @@ def summarize_step3_changes(draft):
     draft = draft if isinstance(draft, dict) else {}
     changes = draft.get("changes") if isinstance(draft.get("changes"), list) else []
     lines = []
-    for index, change in enumerate(changes[-8:], start=1):  #TODO: The 8 last changes is quite a short context window
+    for index, change in enumerate(changes[-8:], start=1):  #TODO: Why are only the last 8 changes considered?
         change = change if isinstance(change, dict) else {}
         title = str(change.get("title") or change.get("kind") or "Change").strip()
         reason = str(change.get("reason", "")).strip()
