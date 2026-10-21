@@ -833,7 +833,6 @@
           } else if (itemWordClass) {
             tr.className = itemWordClass;
           }
-
           var focusTd = document.createElement("td");
           var checkbox = document.createElement("input");
           checkbox.type = "checkbox";
@@ -1197,9 +1196,10 @@
         if (Array.isArray(patternFocus.evidence) && patternFocus.evidence.length) {
           patternLines.push("Evidence: " + patternFocus.evidence.join(" | "));
         }
-        if (Array.isArray(patternFocus.ct_practices) && patternFocus.ct_practices.length) {
-          patternLines.push("Related CT practices: " + patternFocus.ct_practices.join(", "));
+        if (Array.isArray(patternFocus.ctPractices) && patternFocus.ctPractices.length) {
+          patternLines.push("Related CT practices: " + patternFocus.ctPractices.join(", "));
         }
+        patternLines.push("Related findings: " + (patternFocus.relatedItemIds || []).join(", "));
         selected = selected.filter(function (item) {
           return item.category_id !== "patterns_across_lesson";
         });
@@ -1399,6 +1399,35 @@
       }
     }
 
+    function enrichAnalysisFocus(focus, categories) {
+      var normalized = focus && typeof focus === "object" ? focus : {};
+      var categoryMap = {};
+      (Array.isArray(categories) ? categories : []).forEach(function (category) {
+        if (category && category.id) {
+          categoryMap[String(category.id)] = Array.isArray(category.items) ? category.items : [];
+        }
+      });
+      [
+        ["time_scope", "time_scope"],
+        ["goals_competencies", "goals_competencies"],
+        ["adaptability", "adaptability"],
+        ["detail_level", "detail_level"],
+        ["target_group", "target_group"],
+        ["curriculum_alignment", "curriculum_alignment"]
+      ].forEach(function (entry) {
+        var node = normalized[entry[0]] && typeof normalized[entry[0]] === "object" ? normalized[entry[0]] : {};
+        var detail = categoryMap[entry[1]] && categoryMap[entry[1]][0] ? categoryMap[entry[1]][0] : {};
+        if (!node.note) {
+          node.note = detail.short_explanation || detail.why_it_matters || detail.evidence || uiText("No detailed explanation was returned for this focus.");
+        }
+        if (!node.suggestion) {
+          node.suggestion = detail.suggested_next_action || detail.positive_note || uiText("Review the related detailed findings and define one activity-level next step.");
+        }
+        normalized[entry[0]] = node;
+      });
+      return normalized;
+    }
+
     function renderAnalysisFocus(focus) {
       var grid = document.getElementById("analysisFocusGrid");
       grid.innerHTML = "";
@@ -1420,7 +1449,7 @@
         var node = focus[entry.key] || {};
         var chip = document.createElement("details");
         chip.className = "summary-chip";
-        chip.open = false;
+        chip.open = true;
         var score = normalizeMatchScore(node.match_score);
         var statusWordClass = getWordScoreClass(node.status);
         var noteWordClass = getWordScoreClass(node.note);
@@ -1465,9 +1494,7 @@
         chip.appendChild(chipSummary);
         var chipBody = document.createElement("div");
         chipBody.className = "summary-chip-body";
-        if (node.note) {
-          chipBody.appendChild(note);
-        }
+        chipBody.appendChild(note);
         if (node.suggestion) {
           var suggestion = document.createElement("div");
           suggestion.className = "summary-chip-suggestion";
@@ -1495,9 +1522,7 @@
             chipBody.appendChild(breakdown);
           }
         }
-        if (chipBody.children.length) {
-          chip.appendChild(chipBody);
-        }
+        chip.appendChild(chipBody);
         grid.appendChild(chip);
       });
     }
@@ -1922,7 +1947,9 @@
       document.getElementById("analysisContent").hidden = false;
 
       var summary = analysis.lesson_plan_summary || {};
+      var categories = Array.isArray(analysis.categories) && analysis.categories.length ? analysis.categories : getFallbackCategories(analysis);
       renderSummary(summary, analysis);
+      analysis.analysis_focus = enrichAnalysisFocus(analysis.analysis_focus, categories);
       renderAnalysisFocus(analysis.analysis_focus);
       renderPatternsAcrossLesson(analysis.patterns_across_lesson);
       renderComputationalThinking(analysis.computational_thinking);
@@ -1938,7 +1965,6 @@
         window.localStorage.removeItem("step2PrivacyWarning");
       }
 
-      var categories = Array.isArray(analysis.categories) && analysis.categories.length ? analysis.categories : getFallbackCategories(analysis);
       var sectionsRoot = document.getElementById("analysisSections");
       sectionsRoot.innerHTML = "";
       categories.forEach(function (category) {

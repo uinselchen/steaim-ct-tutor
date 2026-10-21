@@ -24,6 +24,7 @@ config.MISTRAL_PROMPT_LOG_FILE = os.path.join(TEST_LOG_ROOT, "mistral-prompt-log
 
 import email_service
 import export_service
+import file_extractors
 import logging_utils
 import mistral_service
 import settings_service
@@ -104,6 +105,15 @@ class ConfigTests(unittest.TestCase):
             config.ENV_FILE = original_values["ENV_FILE"]
             config.MISTRAL_API_KEY_FILE = original_values["MISTRAL_API_KEY_FILE"]
             shutil.rmtree(temp_dir, ignore_errors=True)
+
+
+class FileExtractorTests(unittest.TestCase):
+    def test_extract_text_from_path_object_and_mixed_case_extension(self):
+        with tempfile.TemporaryDirectory(prefix="steaimct-extract-test-", dir=ROOT / "tests") as temp_dir:
+            source = Path(temp_dir) / "lesson.TXT"
+            source.write_text("café Žiaci", encoding="utf-8")
+
+            self.assertEqual(file_extractors.extract_text_from_file(source), "café Žiaci")
 
 
 class TextUtilsTests(unittest.TestCase):
@@ -292,6 +302,20 @@ class MistralServiceTests(unittest.TestCase):
         self.assertEqual(abstraction["activity"], "")
         self.assertEqual(result[0]["status"], "Not identified")
 
+    def test_normalize_analysis_focus_fills_overview_from_detail_item(self):
+        result = mistral_service.normalize_analysis_focus(
+            {"target_group": {"status": "not suitable", "match_score": 2}},
+            [{
+                "id": "target_group",
+                "items": [{
+                    "short_explanation": "The document targets older learners.",
+                    "suggested_next_action": "Adapt the activity for the selected grade.",
+                }],
+            }],
+        )
+        self.assertEqual(result["target_group"]["note"], "The document targets older learners.")
+        self.assertEqual(result["target_group"]["suggestion"], "Adapt the activity for the selected grade.")
+
     def test_normalize_patterns_across_lesson_keeps_only_cross_lesson_patterns(self):
         result = mistral_service.normalize_patterns_across_lesson([
             {
@@ -368,6 +392,16 @@ class MistralServiceTests(unittest.TestCase):
         self.assertEqual(parsed["items"], ["a"])
         self.assertIsInstance(block, str)
 
+    def test_build_mistral_request_body_accepts_temperature_override(self):
+        body = mistral_service.build_mistral_request_body("system", "user", temperature=0.7)
+
+        self.assertEqual(body["temperature"], 0.7)
+
+    def test_repair_mistral_json_skips_empty_content(self):
+        with patch.object(mistral_service, "post_mistral_chat_completion") as post:
+            self.assertEqual(mistral_service.repair_mistral_json_with_model("", "test", 1), "")
+        post.assert_not_called()
+
     def test_build_step3_memory_summary_includes_recent_context(self):
         payload = {
             "sessionId": "abc123",
@@ -397,6 +431,19 @@ class MistralServiceTests(unittest.TestCase):
         self.assertIn("Latest teacher reply: This takes longer.", summary)
         self.assertIn("Split lesson (90 min -> 2 lessons): Reduce pressure", summary)
         self.assertIn("[12:00] teacher: Please split it.", summary)
+
+    def test_build_step3_memory_summary_can_limit_context(self):
+        payload = {
+            "conversation": [
+                {"role": "teacher", "text": "Older message"},
+                {"role": "tutor", "text": "Recent message"},
+            ]
+        }
+
+        summary = mistral_service.build_step3_memory_summary(payload, context_length=1)
+
+        self.assertNotIn("Older message", summary)
+        self.assertIn("Recent message", summary)
 
 
 class EmailServiceTests(unittest.TestCase):
@@ -487,6 +534,8 @@ class ExportServiceTests(unittest.TestCase):
             self.assertIn("Learners make and compare dough recipes", xml)
             self.assertIn("Curriculum alignment", xml)
             self.assertIn("Repeated compare-evaluate cycle", xml)
+            self.assertIn("Discussion outcomes", xml)
+            self.assertIn("Nothing was discussed.", xml)
         finally:
             if os.path.exists(output_path):
                 os.remove(output_path)

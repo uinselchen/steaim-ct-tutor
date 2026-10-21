@@ -1,5 +1,4 @@
 import json
-import json
 import re
 import traceback
 import urllib.error
@@ -21,19 +20,63 @@ COMPUTATIONAL_THINKING_PRACTICES = (
 )
 COMPUTATIONAL_THINKING_STATUSES = {"Present", "Opportunity", "Not identified"}
 CT_PRACTICE_LABELS = set(COMPUTATIONAL_THINKING_PRACTICES)
+LLM_SYSTEM_PROMPTS = {
+    "analysis": "analysis_system_prompt.txt",
+    "analysis-discussion": "analysis_discussion_system_prompt.txt",
+    "refinement": "refinement_system_prompt.txt",
+    "test": "mistral_test_system_prompt.txt",
+}
+ANALYSIS_FOCUS_CATEGORY_IDS = {
+    "time_scope": "time_scope",
+    "goals_competencies": "goals_competencies",
+    "adaptability": "adaptability",
+    "detail_level": "detail_level",
+    "target_group": "target_group",
+    "curriculum_alignment": "curriculum_alignment",
+}
+
+
+def normalize_analysis_focus(value, categories=None):
+    """Ensure every overview tile has readable detail and a next step."""
+    focus = value if isinstance(value, dict) else {}
+    category_map = {}
+    for category in categories if isinstance(categories, list) else []:
+        if isinstance(category, dict) and category.get("id"):
+            items = category.get("items") if isinstance(category.get("items"), list) else []
+            category_map[str(category["id"])] = [item for item in items if isinstance(item, dict)]
+
+    normalized = {}
+    for key, category_id in ANALYSIS_FOCUS_CATEGORY_IDS.items():
+        item = dict(focus.get(key)) if isinstance(focus.get(key), dict) else {}
+        category_items = category_map.get(category_id, [])
+        detail = category_items[0] if category_items else {}
+        note = str(item.get("note") or "").strip()
+        suggestion = str(item.get("suggestion") or "").strip()
+        if not note:
+            note = str(detail.get("short_explanation") or detail.get("why_it_matters") or detail.get("evidence") or "").strip()
+        if not suggestion:
+            suggestion = str(detail.get("suggested_next_action") or detail.get("positive_note") or "").strip()
+        if not note:
+            note = "No detailed explanation was returned for this focus."
+        if not suggestion:
+            suggestion = "Review the related detailed findings and define one activity-level next step."
+        item["note"] = note
+        item["suggestion"] = suggestion
+        normalized[key] = item
+    return normalized
 
 
 def normalize_patterns_across_lesson(value):
     """Keep only a small, evidence-bearing set of cross-lesson patterns."""
     entries = value if isinstance(value, list) else []
     normalized = []
-    for index, entry in enumerate(entries[:4], start=1):
+    for index, entry in enumerate(entries, start=1):
         if not isinstance(entry, dict):
             continue
         locations = entry.get("locations") if isinstance(entry.get("locations"), list) else []
         related_item_ids = entry.get("related_item_ids") if isinstance(entry.get("related_item_ids"), list) else []
-        locations = [str(item).strip() for item in locations if str(item).strip()]
-        related_item_ids = [str(item).strip() for item in related_item_ids if str(item).strip()]
+        locations = list(dict.fromkeys(item.strip() for item in locations if isinstance(item, str) and item.strip()))
+        related_item_ids = list(dict.fromkeys(item.strip() for item in related_item_ids if isinstance(item, str) and item.strip()))
         if len(locations) < 2 and len(related_item_ids) < 2:
             continue
         evidence = entry.get("evidence") if isinstance(entry.get("evidence"), list) else []
@@ -47,8 +90,10 @@ def normalize_patterns_across_lesson(value):
             "relevance": str(entry.get("relevance") or "").strip(),
             "evidence": [str(item).strip() for item in evidence if str(item).strip()],
             "ct_practices": [str(item).strip() for item in ct_practices if str(item).strip() in CT_PRACTICE_LABELS],
-            "refinement_candidate": bool(entry.get("refinement_candidate")),
+            "refinement_candidate": entry.get("refinement_candidate") is True,
         })
+        if len(normalized) == 4:
+            break
     return normalized
 
 
@@ -108,7 +153,7 @@ def summarize_step3_changes(draft):
     return lines
 
 
-def build_step3_memory_summary(payload, conversation=None, draft=None):
+def build_step3_memory_summary(payload, conversation=None, draft=None, context_length=10):
     payload = payload if isinstance(payload, dict) else {}
     draft = draft if isinstance(draft, dict) else payload.get("draft")
     draft = draft if isinstance(draft, dict) else {}
@@ -121,7 +166,7 @@ def build_step3_memory_summary(payload, conversation=None, draft=None):
     latest_teacher_reply = str(payload.get("userMessage", "")).strip()
     current_focus = get_step3_focus_label(payload)
     changes = summarize_step3_changes(draft)
-    recent_conversation = build_conversation_text(conversation[-10:])
+    recent_conversation = build_conversation_text(conversation[-max(0, context_length):])
 
     lines = [
         "Step 3 local memory summary",
@@ -273,7 +318,7 @@ def parse_json_response_block(text):
                 first_error = error
             continue
 
-    if first_error:
+    if first_error is not None:
         position = first_error.pos
         start = max(0, position - 220)
         end = min(len(raw_block), position + 220)
@@ -282,14 +327,14 @@ def parse_json_response_block(text):
     raise ValueError("Unable to parse JSON response")
 
 
-def build_mistral_request_body(system_prompt, user_prompt):
+def build_mistral_request_body(system_prompt, user_prompt, temperature=0.2):
     return {
         "model": config.MISTRAL_MODEL,
         "messages": [
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_prompt},
         ],
-        "temperature": 0.2,
+        "temperature": temperature,
         "response_format": {"type": "json_object"},
     }
 
@@ -309,6 +354,9 @@ def post_mistral_chat_completion(request_body, timeout):
 
 
 def repair_mistral_json_with_model(content, label, timeout):
+    if not content:
+        return content
+
     repair_system_prompt = (
         "You repair invalid JSON. Return only one valid raw JSON object. "
         "Do not add markdown, explanations, comments, or code fences. "
@@ -429,7 +477,7 @@ def call_mistral_analysis(payload):
             "error": "MISTRAL_API_KEY is not configured in app/server/.env"
         }
 
-    system_prompt = load_prompt_file("analysis_system_prompt.txt")
+    system_prompt = load_prompt_file(LLM_SYSTEM_PROMPTS["analysis"])
 
     context_summary = build_analysis_context_summary(payload)
     user_prompt = context_summary + "\n\nFull uploaded lesson payload:\n" + json.dumps(payload, ensure_ascii=False, indent=2)
@@ -462,6 +510,9 @@ def call_mistral_analysis(payload):
         log_message(f"[mistral] Raw content preview: {content[:500]}")
         parsed = parse_mistral_json_content(content, "mistral", config.MISTRAL_TEST_TIMEOUT)
         if isinstance(parsed, dict) and "error" not in parsed:
+            parsed["analysis_focus"] = normalize_analysis_focus(
+                parsed.get("analysis_focus"), parsed.get("categories")
+            )
             parsed["computational_thinking"] = normalize_computational_thinking(
                 parsed.get("computational_thinking")
             )
@@ -482,7 +533,7 @@ def call_mistral_analysis_discussion(payload):
             "error": "MISTRAL_API_KEY is not configured in app/server/.env"
         }
 
-    system_prompt = load_prompt_file("analysis_discussion_system_prompt.txt")
+    system_prompt = load_prompt_file(LLM_SYSTEM_PROMPTS["analysis-discussion"])
     user_prompt = json.dumps(payload if isinstance(payload, dict) else {}, ensure_ascii=False, indent=2)
     request_body = build_mistral_request_body(system_prompt, user_prompt)
     log_mistral_prompt("analysis-discussion", system_prompt, user_prompt, request_body)
@@ -518,7 +569,7 @@ def call_mistral_refinement(payload):
             "error": "MISTRAL_API_KEY is not configured in app/server/.env"
         }
 
-    system_prompt = load_prompt_file("refinement_system_prompt.txt")
+    system_prompt = load_prompt_file(LLM_SYSTEM_PROMPTS["refinement"])
 
     memory_summary = build_step3_memory_summary(payload)
     raw_payload = json.dumps(payload, ensure_ascii=False, indent=2)
@@ -570,7 +621,7 @@ def call_mistral_hello():
         log_message("[mistral-test] Missing MISTRAL_API_KEY")
         return {"error": "MISTRAL_API_KEY is not configured in app/server/.env"}
 
-    system_prompt = load_prompt_file("mistral_test_system_prompt.txt")
+    system_prompt = load_prompt_file(LLM_SYSTEM_PROMPTS["test"])
     request_body = {
         "model": config.MISTRAL_MODEL,
         "messages": [

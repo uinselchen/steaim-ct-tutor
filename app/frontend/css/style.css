@@ -3235,13 +3235,29 @@ body.analysis-page {
 
 .tutor-1-1 .summary-chip-summary {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 4px;
   cursor: pointer;
-  list-style-position: inside;
+  list-style: none;
+  position: relative;
+  padding-left: 18px;
 }
 
-.tutor-1-1 .summary-chip-summary::marker {
-  color: #68718b;
+.tutor-1-1 .summary-chip-summary::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 5px;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid #68718b;
+  border-bottom: 2px solid #68718b;
+  transform: rotate(45deg);
+  transition: transform 120ms ease;
+}
+
+.tutor-1-1 .summary-chip:not([open]) .summary-chip-summary::before {
+  transform: rotate(-45deg);
 }
 
 .tutor-1-1 .summary-chip-body {

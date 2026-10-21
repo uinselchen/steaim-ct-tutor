@@ -12,6 +12,7 @@ except ImportError:
 
 
 def extract_text_from_file(file_path):
+    file_path = os.fspath(file_path)
     lower_name = file_path.lower()
     if lower_name.endswith(".txt") or lower_name.endswith(".md") or lower_name.endswith(".csv"):
         with open(file_path, "r", encoding="utf-8", errors="ignore") as text_file:

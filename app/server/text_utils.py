@@ -1,5 +1,22 @@
 import json
+import os
 import re
+import urllib.parse
+
+
+def resolve_public_file(root, relative_url):
+    """Resolve a URL only within its public root, including on Windows."""
+    relative_path = urllib.parse.unquote(relative_url).replace("\\", "/")
+    if relative_path.startswith("/") or ":" in relative_path or "\x00" in relative_path:
+        return None
+    try:
+        root = os.path.realpath(root)
+        candidate = os.path.realpath(os.path.join(root, relative_path))
+        if os.path.commonpath([root, candidate]) != root:
+            return None
+        return candidate
+    except (ValueError, OSError):
+        return None
 
 
 def parse_subjects_value(value):
@@ -14,7 +31,7 @@ def parse_subjects_value(value):
         try:
             parsed = json.loads(text)
             values = parsed if isinstance(parsed, list) else [parsed]
-        except Exception:
+        except json.JSONDecodeError:
             values = [part.strip() for part in re.split(r"[;,]", text)]
 
     cleaned = []
