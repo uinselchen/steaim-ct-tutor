@@ -1,0 +1,6 @@
+# Preserve Windows launcher CRLF bytes in checkouts and downloadable ZIP archives.
+*.bat -text
+*.cmd -text
+
+*.sh text eol=lf
+*.command text eol=lf
