@@ -17,13 +17,10 @@ def extract_text_from_file(file_path):
     if lower_name.endswith(".txt") or lower_name.endswith(".md") or lower_name.endswith(".csv"):
         with open(file_path, "r", encoding="utf-8", errors="ignore") as text_file:
             return text_file.read()
-
-    if lower_name.endswith(".pdf"):
+    elif lower_name.endswith(".pdf"):
         return extract_text_from_pdf(file_path)
-
-    if lower_name.endswith(".docx"):
+    elif lower_name.endswith(".docx"):
         return extract_text_from_docx(file_path)
-
     log_message(f"[extract] No extractor available for {os.path.basename(file_path)}")
     return ""
 
