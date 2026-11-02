@@ -1,6 +1,5 @@
 import http.server
 import os
-import posixpath
 import urllib.parse
 import cgi
 import json
@@ -32,7 +31,7 @@ import export_service
 from export_service import normalize_filename_piece
 from file_extractors import extract_text_from_file
 from logging_utils import log_message
-from text_utils import parse_subjects_value
+from text_utils import parse_subjects_value, resolve_public_file
 
 
 config.load_env_file()
@@ -50,7 +49,7 @@ if not os.path.exists(CONFIG_FILE):
         "countries": [
             "Austria",
             "Czech Republic",
-            "Italy"
+            "Italy",
             "Germany",
             "Spain",
             "Poland",
@@ -75,7 +74,7 @@ class TutorHandler(http.server.BaseHTTPRequestHandler):
         route = urllib.parse.urlparse(self.path).path
 
         if route in ("", "/"):
-            self.serve_file(os.path.join(FRONTEND_ROOT, "start.html"), "text/html")
+            self.serve_file(os.path.join(FRONTEND_ROOT, "start.html"), "text/html; charset=utf-8")
         elif route == "/ping":
             self.send_response(HTTPStatus.OK)
             self.send_header("Content-Type", "application/json; charset=utf-8")
@@ -770,13 +769,11 @@ class TutorHandler(http.server.BaseHTTPRequestHandler):
         self.wfile.write(json.dumps({"saved": saved_item}).encode("utf-8"))
 
     def serve_path(self, rel_path, root):
-        rel_path = rel_path.lstrip("/")
-        safe_path = posixpath.normpath(urllib.parse.unquote(rel_path))
-        if safe_path.startswith(".."):
+        file_path = resolve_public_file(root, rel_path)
+        if file_path is None:
             self.send_error(HTTPStatus.FORBIDDEN, "Forbidden")
             return
 
-        file_path = os.path.join(root, safe_path)
         if os.path.isdir(file_path):
             self.send_error(HTTPStatus.FORBIDDEN, "Directory listing is not allowed")
             return

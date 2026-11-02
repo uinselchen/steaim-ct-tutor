@@ -143,7 +143,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function normalizeNumericText(value) {
     if (!value) {
-      return "";    // NOTE: Changed this from null to fix UI bug. Change back if anything broken.
+      return "";
     }
     var digits = value.match(/\d+/g);
     return digits ? digits.join("") : null;

@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import traceback
 
 import config
@@ -7,19 +8,20 @@ import mistral_service
 from logging_utils import log_message
 from text_utils import build_conversation_text
 
+WINDOWS_RESERVED_NAMES = {"CON", "PRN", "AUX", "NUL"} | {
+    f"{prefix}{index}" for prefix in ("COM", "LPT") for index in range(1, 10)
+}
 
 def step3_state_path(session_id):
     session = str(session_id or "").strip()
-    if not session:
+    if not re.fullmatch(r"[\w-]{1,160}", session) or session.upper() in WINDOWS_RESERVED_NAMES:
         return ""
     return os.path.join(config.STEP3_STATE_ROOT, f"{session}.json")
 
 
 def step3_conversation_log_path(session_id):
-    session = str(session_id or "").strip()
-    if not session:
-        return ""
-    return os.path.join(config.STEP3_STATE_ROOT, f"{session}-conversation.txt")
+    state_path = step3_state_path(session_id)
+    return state_path[:-5] + "-conversation.txt" if state_path else ""
 
 
 def save_step3_state(session_id, state):

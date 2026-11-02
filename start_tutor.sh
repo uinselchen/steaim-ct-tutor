@@ -37,7 +37,7 @@ done
 
 # Check and create virtual environment if it doesn't exist
 if [ ! -f "$VENV/bin/python" ]; then
-    if ! command -v python3 >/dev/null 2>&1; then
+    if ! command -v python3 >/dev/null 2>&1 && ! command -v python3.12 >/dev/null 2>&1; then
         echo "Python 3 is required to start the tutor."
         if [ "$(uname -s)" = "Darwin" ]; then
             echo "Install Python 3.12 from https://www.python.org/downloads/macos/"
@@ -56,8 +56,19 @@ if [ ! -f "$VENV/bin/python" ]; then
         read -r -p "Press [Enter] to continue..."
         exit 1
     fi
+    PYTHON_BASE="python3"
+    if ! python3 -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 11) else 1)' >/dev/null 2>&1; then
+        if command -v python3.12 >/dev/null 2>&1; then
+            PYTHON_BASE="python3.12"
+        else
+            echo "Python 3.11 or newer is required; the detected python3 is too old."
+            echo "Install Python 3.12 (recommended) or a newer Python release, then run this launcher again."
+            read -r -p "Press [Enter] to continue..."
+            exit 1
+        fi
+    fi
     echo "Creating local virtual environment..."
-    python3 -m venv "$VENV" 2>/dev/null
+    "$PYTHON_BASE" -m venv "$VENV" 2>/dev/null
     if [ ! -f "$VENV/bin/python" ]; then
         echo "Failed to create local virtual environment."
         echo "Please install Python 3 and make it available on PATH."
@@ -66,17 +77,46 @@ if [ ! -f "$VENV/bin/python" ]; then
     fi
 fi
 
+if ! "$VENV/bin/python" -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 11) else 1)' >/dev/null 2>&1; then
+    echo "The existing local environment uses Python older than 3.11."
+    echo "Please remove the generated app/venv folder and run this launcher again."
+    read -r -p "Press [Enter] to continue..."
+    exit 1
+fi
+
 # Install runtime dependencies on the first start and after requirements change.
 if [ ! -f "$REQUIREMENTS_STAMP" ] || [ "$REQUIREMENTS" -nt "$REQUIREMENTS_STAMP" ]; then
     echo "Installing Python dependencies..."
     "$VENV/bin/python" -m pip install -r "$REQUIREMENTS"
     if [ "$?" -ne 0 ]; then
-        echo "Failed to install Python dependencies."
-        echo "Check your internet connection and the requirements file: $REQUIREMENTS"
-        read -p "Press [Enter] to continue..."
-        exit 1
+        PYTHON_VERSION_CODE="$("$VENV/bin/python" -c 'import sys; print(sys.version_info.major * 100 + sys.version_info.minor)' 2>/dev/null)"
+        if [ "${PYTHON_VERSION_CODE:-0}" -gt 312 ] && command -v python3.12 >/dev/null 2>&1; then
+            echo "Package installation failed with newer Python; retrying with tested Python 3.12..."
+            VENV="$APP/venv-python312"
+            REQUIREMENTS_STAMP="$VENV/.requirements-installed"
+            if [ ! -f "$VENV/bin/python" ]; then
+                python3.12 -m venv "$VENV" || exit 1
+            fi
+            "$VENV/bin/python" -m pip install -r "$REQUIREMENTS" || {
+                echo "Dependency installation also failed with Python 3.12."
+                echo "Check your internet connection and the requirements file: $REQUIREMENTS"
+                read -r -p "Press [Enter] to continue..."
+                exit 1
+            }
+            touch "$REQUIREMENTS_STAMP"
+        else
+            echo "Failed to install Python dependencies."
+            echo "Check your internet connection and the requirements file: $REQUIREMENTS"
+            if [ "${PYTHON_VERSION_CODE:-0}" -gt 312 ]; then
+                echo "For a compatibility fallback, install Python 3.12 and run this launcher again."
+            fi
+            read -r -p "Press [Enter] to continue..."
+            exit 1
+        fi
     fi
-    touch "$REQUIREMENTS_STAMP"
+    if [ ! -f "$REQUIREMENTS_STAMP" ]; then
+        touch "$REQUIREMENTS_STAMP"
+    fi
 fi
 
 # Keep the API key local. It is entered through Admin settings and is ignored by Git.

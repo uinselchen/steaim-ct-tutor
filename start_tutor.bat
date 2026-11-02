@@ -131,11 +131,11 @@ call :ensure_python || goto fail
 echo Checking Python packages...
 call :probe_python_packages
 if errorlevel 1 (
-    echo Installing required Python packages...
-    "%PY%" -m pip install --upgrade pip
-    if errorlevel 1 goto package_fail
-    "%PY%" -m pip install -r "%REQUIREMENTS%"
-    if errorlevel 1 goto package_fail
+    call :install_python_packages
+    if errorlevel 1 (
+        call :fallback_to_python312
+        if errorlevel 1 goto package_fail
+    )
 )
 
 if not exist "%DATA%\curricula\austria_lehrplan_volksschule_ris_2025_anlage_a.txt" (
@@ -247,7 +247,7 @@ exit /b 0
 
 :probe_python
 set "PY_CHECK=%TEMP%\steaimct_pycheck_%RANDOM%.txt"
-"%PY%" -c "print('PYTHON_OK')" > "%PY_CHECK%" 2>nul
+"%PY%" -c "import sys; print('PYTHON_OK' if sys.version_info >= (3, 11) else 'PYTHON_TOO_OLD')" > "%PY_CHECK%" 2>nul
 findstr /C:"PYTHON_OK" "%PY_CHECK%" >nul 2>nul
 if errorlevel 1 (
     set "PROBE_RESULT=1"
@@ -269,20 +269,88 @@ if errorlevel 1 (
 del "%PKG_CHECK%" >nul 2>nul
 exit /b %PROBE_RESULT%
 
+:install_python_packages
+echo Installing required Python packages...
+"%PY%" -m pip install --upgrade pip
+if errorlevel 1 exit /b 1
+"%PY%" -m pip install -r "%REQUIREMENTS%"
+exit /b %ERRORLEVEL%
+
+:fallback_to_python312
+set "PYTHON_VERSION_CODE=0"
+for /f "delims=" %%V in ('"%PY%" -c "import sys; print(sys.version_info.major * 100 + sys.version_info.minor)" 2^>nul') do set "PYTHON_VERSION_CODE=%%V"
+if %PYTHON_VERSION_CODE% LEQ 312 exit /b 1
+
+echo(
+echo Dependency installation failed with Python %PYTHON_VERSION_CODE:~0,1%.%PYTHON_VERSION_CODE:~1,2%.
+echo Trying the tested Python 3.12 fallback...
+rmdir /s /q "%VENV%" >nul 2>nul
+if exist "%VENV%" exit /b 1
+
+where py >nul 2>nul
+if not errorlevel 1 (
+    py -3.12 -m venv "%VENV%" >nul 2>nul
+    if not errorlevel 1 goto install_fallback_packages
+)
+
+if not exist "%LOCALAPPDATA%\Programs\Python\Python312\python.exe" (
+    call :download_python_installer
+    if errorlevel 1 exit /b 1
+)
+where py >nul 2>nul
+if not errorlevel 1 (
+    py -3.12 -m venv "%VENV%" >nul 2>nul
+    if not errorlevel 1 goto install_fallback_packages
+)
+if exist "%LOCALAPPDATA%\Programs\Python\Python312\python.exe" (
+    "%LOCALAPPDATA%\Programs\Python\Python312\python.exe" -m venv "%VENV%"
+    if errorlevel 1 exit /b 1
+)
+if not exist "%PY%" exit /b 1
+
+:install_fallback_packages
+call :probe_python
+if errorlevel 1 exit /b 1
+call :install_python_packages
+if errorlevel 1 exit /b 1
+call :probe_python_packages
+if errorlevel 1 exit /b 1
+exit /b 0
+
 :create_venv
 echo Creating local Python environment...
 
 if exist "%BUNDLED_PY%" (
     "%BUNDLED_PY%" -m venv "%VENV%"
-    exit /b %ERRORLEVEL%
+    if not errorlevel 1 (
+        call :probe_python
+        if not errorlevel 1 exit /b 0
+        rmdir /s /q "%VENV%" >nul 2>nul
+    )
 )
 
 where py >nul 2>nul
 if not errorlevel 1 (
+    py -m venv "%VENV%" >nul 2>nul
+    if not errorlevel 1 (
+        call :probe_python
+        if not errorlevel 1 exit /b 0
+        rmdir /s /q "%VENV%" >nul 2>nul
+    )
     py -3.12 -m venv "%VENV%" >nul 2>nul
     if not errorlevel 1 exit /b 0
     py -3.11 -m venv "%VENV%" >nul 2>nul
     if not errorlevel 1 exit /b 0
+)
+
+where python >nul 2>nul
+if not errorlevel 1 (
+    python -m venv "%VENV%" >nul 2>nul
+    if not errorlevel 1 (
+        call :probe_python
+        if not errorlevel 1 exit /b 0
+        rmdir /s /q "%VENV%" >nul 2>nul
+    )
 )
 
 if exist "%LOCALAPPDATA%\Programs\Python\Python312\python.exe" (
@@ -327,8 +395,7 @@ exit /b 1
 
 :download_python_installer
 echo(
-echo Python 3.12 is required before the tutor can start.
-echo The official Python installer will now be downloaded.
+echo No compatible Python was found. The tested Python 3.12 installer will now be downloaded.
 echo When the installer opens:
 echo   1. On the first installer screen, tick the checkbox at the bottom:
 echo      "Add python.exe to PATH".
@@ -374,6 +441,7 @@ exit /b 0
 echo(
 echo Package installation failed.
 echo Please check your internet connection and run start_tutor.bat again.
+echo If the selected Python release is very new, install Python 3.12 and try again.
 pause
 exit /b 1
 

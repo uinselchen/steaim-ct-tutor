@@ -729,6 +729,17 @@
           return;
         }
         var entry = categoryMap[selection.category_id];
+        if (!entry && ["patterns_across_lesson", "computational_thinking"].indexOf(selection.category_id) !== -1) {
+          prioritized.push({
+            id: selection.category_id + ":" + (selection.item_id || prioritized.length),
+            label: selection.title,
+            pointTitle: selection.title,
+            teacherComment: selection.teacher_comment || "",
+            prompt: selection.teacher_comment || selection.title,
+            quickReplies: getRepliesForCategory(selection.category_id)
+          });
+          return;
+        }
         if (entry) {
           prioritized.push({
             id: entry.id,

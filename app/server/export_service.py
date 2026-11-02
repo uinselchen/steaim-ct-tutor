@@ -768,9 +768,21 @@ def build_analysis_docx(analysis, meta, discussions, clarifications, output_path
             elif item.get("positive_note"):
                 add_docx_bullet_paragraph(document, f"Positive note: {item['positive_note']}")
 
-    included_discussions = [item for item in discussions.values() if isinstance(item, dict) and item.get("includeInDownload") is not False]
-    if included_discussions:
-        document.add_heading("Discussion outcomes", level=1)
+    included_discussions = []
+    for item in discussions.values():
+        if not isinstance(item, dict) or item.get("includeInDownload") is False:
+            continue
+        has_message = any(
+            isinstance(message, dict) and str(message.get("text") or "").strip()
+            for message in (item.get("messages") if isinstance(item.get("messages"), list) else [])
+        )
+        if any(str(item.get(key) or "").strip() for key in ("decision", "summary", "adaptationProposal")) or has_message:
+            included_discussions.append(item)
+
+    document.add_heading("Discussion outcomes", level=1)
+    if not included_discussions:
+        document.add_paragraph("Nothing was discussed.")
+    else:
         for discussion in included_discussions:
             document.add_heading(
                 f"{discussion.get('categoryTitle') or 'Category'} - {discussion.get('pointTitle') or 'Identified point'}",
