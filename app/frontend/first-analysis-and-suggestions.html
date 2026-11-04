@@ -399,22 +399,36 @@
 
   <div id="privacyModalBackdrop" class="citation-modal-backdrop privacy-modal-backdrop" aria-hidden="true">
     <div class="citation-modal privacy-modal" role="dialog" aria-modal="true" aria-labelledby="privacyModalTitle">
-      <h3 id="privacyModalTitle">Personal data detected</h3>
+      <h3 id="privacyModalTitle">Possible identifying information</h3>
       <p id="privacyModalBody"></p>
       <p class="privacy-modal-note">
-        This does not comply with the tutor's data-protection guidance if these are real personal data.
-        Only continue if the AI is mistaken and the details are fictional examples or test data.
+        Please review the possible identifying information below. Remove or anonymize real personal data before continuing. This is a precautionary warning, not a determination of a GDPR violation. You decide whether to go back or continue after reviewing the finding.
       </p>
       <div class="citation-modal-actions">
         <a class="action-button secondary-button" href="lesson-info.html">Go back and remove the data</a>
-        <button type="button" class="action-button primary-button" id="confirmPrivacyExamples">Continue - examples only</button>
+        <button type="button" class="action-button primary-button" id="confirmPrivacyExamples">Continue after review</button>
       </div>
     </div>
   </div>
 
+  <div id="documentTypeModalBackdrop" class="citation-modal-backdrop privacy-modal-backdrop" aria-hidden="true">
+    <div class="citation-modal privacy-modal" role="dialog" aria-modal="true" aria-labelledby="documentTypeModalTitle">
+      <h3 id="documentTypeModalTitle">Not a lesson plan</h3>
+      <p id="documentTypeModalBody"></p>
+      <p id="documentTypeModalNote">
+        This document may still be useful as supporting material. You can continue with the analysis or go back and upload a lesson plan.
+      </p>
+      <div class="citation-modal-actions">
+        <a id="documentTypeUpload" class="action-button secondary-button" href="lesson-info.html">Go back and upload a lesson plan</a>
+        <button type="button" class="action-button primary-button" id="confirmDocumentType">Continue with analysis</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/i18n.js"></script>
   <script>
-    function uiText(text) {
-      return window.tutorTranslate ? window.tutorTranslate(text, text) : text;
+    function uiText(text, values) {
+      return window.tutorTranslate ? window.tutorTranslate(text, text, values) : text;
     }
 
     function normalizeItems(value) {
@@ -441,7 +455,7 @@
     function setText(id, value) {
       var element = document.getElementById(id);
       if (element) {
-        element.textContent = value || "";
+        element.textContent = uiText(value || "");
       }
     }
 
@@ -461,7 +475,7 @@
       errorBox.hidden = false;
       errorBox.innerHTML = "";
       var msg = document.createElement("div");
-      msg.textContent = message;
+      msg.textContent = uiText(message);
       errorBox.appendChild(msg);
       if (rawText) {
         var raw = document.createElement("div");
@@ -479,15 +493,15 @@
       var lines = [];
       if (citation.label) lines.push(citation.label);
       if (citation.cited_text) lines.push("");
-      if (citation.cited_text) lines.push("Cited text:\n" + citation.cited_text);
+      if (citation.cited_text) lines.push(uiText("Cited text:") + "\n" + citation.cited_text);
       if (citation.context_before && citation.context_before.length) {
         lines.push("");
-        lines.push("Context before:");
+        lines.push(uiText("Context before:"));
         lines = lines.concat(citation.context_before);
       }
       if (citation.context_after && citation.context_after.length) {
         lines.push("");
-        lines.push("Context after:");
+        lines.push(uiText("Context after:"));
         lines = lines.concat(citation.context_after);
       }
       body.textContent = lines.join("\n");
@@ -609,7 +623,11 @@
       (discussion.messages || []).forEach(function (message) {
         var bubble = document.createElement("div");
         bubble.className = "point-discussion-message " + (message.role === "teacher" ? "teacher" : "tutor");
-        bubble.textContent = (message.role === "teacher" ? uiText("You: ") : uiText("Tutor: ")) + (message.text || "");
+        var messageText = String(message.text || "");
+        if (message.role !== "teacher") {
+          messageText = messageText.replace(/^Suggested adaptation:\s*/, uiText("Suggested adaptation:") + " ");
+        }
+        bubble.textContent = (message.role === "teacher" ? uiText("You: ") : uiText("Tutor: ")) + messageText;
         container.appendChild(bubble);
       });
     }
@@ -734,7 +752,7 @@
           includeCheckbox.checked = next.includeInDownload;
           renderPointDiscussionMessages(messages, next);
           if (next.adaptationProposal) {
-            var proposalMessage = "Suggested adaptation: " + next.adaptationProposal;
+            var proposalMessage = uiText("Suggested adaptation:") + " " + next.adaptationProposal;
             var lastMessage = next.messages[next.messages.length - 1];
             if (!lastMessage || lastMessage.text !== proposalMessage) {
               next.messages.push({ role: "tutor", text: proposalMessage });
@@ -745,7 +763,7 @@
         }).catch(function (error) {
           var updated = loadPointDiscussions();
           var next = updated[key] || { messages: [] };
-          next.messages.push({ role: "tutor", text: "Error: " + (error.message || "Unable to discuss this point.") });
+          next.messages.push({ role: "tutor", text: uiText("Error:") + " " + uiText(error.message || "Unable to discuss this point.") });
           updated[key] = next;
           savePointDiscussions(updated);
           renderPointDiscussionMessages(messages, next);
@@ -842,7 +860,7 @@
           var pointTd = document.createElement("td");
           var pointTitle = document.createElement("div");
           pointTitle.className = "point-title";
-          pointTitle.textContent = item.title || "Untitled point";
+          pointTitle.textContent = item.title || uiText("Untitled point");
           var pointCopy = document.createElement("div");
           pointCopy.className = "point-copy";
           pointCopy.textContent = item.short_explanation || "";
@@ -875,7 +893,7 @@
           var confidenceTd = document.createElement("td");
           var confidence = document.createElement("span");
           confidence.className = "confidence-pill" + (score ? " " + getScoreClass(score) : "");
-          confidence.textContent = (score ? "Match " + score + "/10 · " : "") + (item.confidence || "medium");
+          confidence.textContent = (score ? uiText("Match:") + " " + score + "/10 · " : "") + uiText(item.confidence || "medium");
           confidenceTd.appendChild(confidence);
 
           var noteTd = document.createElement("td");
@@ -1068,12 +1086,41 @@
     }
 
     function getPrivacyWarningText(summary, analysis) {
+      function findingText(value) {
+        if (typeof value !== "string") return "";
+        return value.split(/(?<=[.!?])\s+|[\n;]|\b(?:however|but|aber|jedoch)\b/i).filter(function (sentence) {
+          var noData = /\bno\s+(?:(?:actual|real|identifiable|concrete)\s+)?personal\s+(?:data|information)\b|\b(?:does|do) not contain (?:any )?personal (?:data|information)\b|\bpersonal (?:data|information) (?:was |were |is |are )?not (?:detected|found|present|included)\b|keine[nrms]?\s+(?:(?:echte[nrms]?|konkrete[nrms]?)\s+)?(?:personenbezogene[nrms]?|persönliche[nrms]?)\s+daten|(?:personenbezogene[nrms]?|persönliche[nrms]?)\s+daten.{0,35}\bnicht\b|(?:žiadne|žádné)\s+osobn[éeí]\s+[úu]daje|no se (?:detectaron|encontraron) datos personales|aucune donnée personnelle|nessun dato personale|nenhum dado pessoal|nie (?:wykryto|znaleziono) danych osobowych/i.test(sentence);
+          if (noData) return false;
+          var reminder = /\bplease\s+(?:remove|avoid|anonymi[sz]e)|\bbitte\s+(?:entferne|vermeide|anonymisiere)|\b(?:discusses|explains|teaches)\b.*\b(?:GDPR|data protection|privacy)\b/i.test(sentence);
+          var actualFinding = /\b(?:found|detected|present|included|contains|appears?)\b|\b(?:gefunden|erkannt|vorhanden|enthält|enthalten)\b/i.test(sentence);
+          if (reminder && !actualFinding) return false;
+          var genericRole = /schüler[:*_/]?innen|schülerinnen und schüler|schueler|\bschüler\b|\blehrperson\b|\blehrkraft\b|\bstudents?\b|\bpupils?\b|\blearners?\b|\bteacher\b|\bclass\b|\bschool\b/i.test(sentence);
+          var placeholder = /platzhalter|placeholder|generic|allgemeine?\s+bezeichnung|rollenbezeichnung|insert name|name hier|blank (?:name )?field|leere[snr]?\s+(?:namens)?feld/i.test(sentence);
+          var affirmative = sentence.replace(/\bnot (?:an? )?(?:actual|real|identifiable)\s+(?:person|name|student)\b|\bkeine?\s+(?:echte|konkrete)\w*\s+(?:person|name)\w*/gi, "");
+          var concrete = /@|\b(?:identifiable|actual|real|specific)\s+(?:student|pupil|teacher|person|name|email|address)|\b(?:konkret|echt|identifizierbar)\w*\s+(?:name|schüler|person|e-?mail|adresse)|(?:e-?mail[- ]?address|phone number|telephone number|student id|street address|telefonnummer|e-?mail[- ]?adresse|schülernummer)\b/i.test(affirmative);
+          concrete = concrete || /\b(?:named|actual|real|specific)\s+(?:institution|school|organization)|\b(?:konkret|echt|identifizierbar)\w*\s+(?:institutionsname|schulname|einrichtung)|\b(?:institution|school name|organization name|institutionsname|schulname)\s*(?:found|detected|gefunden|erkannt|:)/i.test(affirmative);
+          var roleOnly = sentence.replace(/schüler[:*_/]?innen|schülerinnen und schüler|schueler|\bschüler\b|\blehrperson\b|\blehrkraft\b|\bstudents?\b|\bpupils?\b|\blearners?\b|\bteachers?\b|\bclass\b|\bschool\b/gi, "")
+            .replace(/\b(?:personal|data|information|detected|found|contains|the|document|personenbezogene|persönliche|daten|erkannt|gefunden|enthält|das|dokument|und|and)\b/gi, "")
+            .replace(/[\s:,.!?"'„“”‘’«»()\-]/g, "") === "";
+          if ((placeholder || (genericRole && roleOnly)) && !concrete) return false;
+          return Boolean(sentence.trim());
+        }).join(" ").trim();
+      }
+      if (summary && typeof summary.personal_data_detected === "boolean") {
+        // A model boolean alone is not evidence; contradictory/placeholder notes must not open a modal.
+        return summary.personal_data_detected
+          ? findingText(summary.personal_data_note)
+          : "";
+      }
+      // Older saved analyses have no typed privacy result. Ignore explicit negations.
       var candidates = [
         summary && summary.notes_for_teacher,
         analysis && analysis.next_step,
         summary && summary.short_summary,
         summary && summary.confidence && summary.confidence.note
-      ];
+      ].filter(Boolean).map(function (candidate) {
+        return findingText(candidate);
+      });
       var text = candidates.filter(Boolean).join(" ");
       var lower = text.toLowerCase();
       var genericOnlyWarning = [
@@ -1131,16 +1178,37 @@
       ].some(function (marker) {
         return lower.indexOf(marker) !== -1;
       });
-      if (!hasPrivacyWarning) {
+      var reportsFinding = /\b(?:detected|found|present|appears?|contains?|included)\b|\b(?:enthält|enthalten|gefunden|erkannt|vorhanden)\b/i.test(text);
+      if (!hasPrivacyWarning || !reportsFinding) {
         return "";
       }
-      return summary && summary.notes_for_teacher
-        ? summary.notes_for_teacher
-        : "The uploaded document appears to contain personal data. These details should be removed or anonymized before productive use.";
+      return text.trim() || uiText("The uploaded document appears to contain personal data. These details should be removed or anonymized before productive use.");
+    }
+
+    function getDocumentTypeWarningText(summary) {
+      summary = summary || {};
+      if (summary.is_lesson_plan === false) {
+        return summary.document_type_note || summary.short_summary || uiText("The uploaded document does not appear to be a lesson plan.");
+      }
+      if (summary.is_lesson_plan === true || summary.is_lesson_plan === null) {
+        return "";
+      }
+      var candidates = [summary.document_type_note, summary.notes_for_teacher, summary.short_summary].filter(Boolean);
+      return candidates.find(function (candidate) {
+        var text = String(candidate);
+        var explicitFinding = /\bnot (?:a |an )?lesson[ -]plan\b|\bisn['\u2019]t (?:a |an )?lesson[ -]plan\b/i.test(text);
+        var guideInsteadOfPlan = /\b(?:manual|procedural guide|operating instructions|safety guide|reference document)\b/i.test(text) &&
+          /\bnot (?:a |an )?(?:[\w/]+ ){0,3}lesson[ -]plan\b/i.test(text);
+        return explicitFinding || guideInsteadOfPlan;
+      }) || "";
     }
 
     var privacyWarningActive = false;
     var privacyExamplesConfirmed = false;
+    var privacyWarningMessage = "";
+    var documentTypeWarningActive = false;
+    var documentTypeConfirmed = false;
+    var documentTypeWarningMessage = "";
 
     function openPrivacyModal(message) {
       var backdrop = document.getElementById("privacyModalBackdrop");
@@ -1160,6 +1228,38 @@
       }
       backdrop.classList.remove("open");
       backdrop.setAttribute("aria-hidden", "true");
+    }
+
+    function openDocumentTypeModal(message) {
+      var backdrop = document.getElementById("documentTypeModalBackdrop");
+      var body = document.getElementById("documentTypeModalBody");
+      if (!backdrop || !body || !message) {
+        return;
+      }
+      body.textContent = message;
+      backdrop.classList.add("open");
+      backdrop.setAttribute("aria-hidden", "false");
+    }
+
+    function closeDocumentTypeModal(force) {
+      var backdrop = document.getElementById("documentTypeModalBackdrop");
+      if (!backdrop || (documentTypeWarningActive && !documentTypeConfirmed && !force)) {
+        return;
+      }
+      backdrop.classList.remove("open");
+      backdrop.setAttribute("aria-hidden", "true");
+    }
+
+    function openPendingAnalysisWarning() {
+      if (privacyWarningActive && !privacyExamplesConfirmed) {
+        openPrivacyModal(privacyWarningMessage);
+        return true;
+      }
+      if (documentTypeWarningActive && !documentTypeConfirmed) {
+        openDocumentTypeModal(documentTypeWarningMessage);
+        return true;
+      }
+      return false;
     }
 
     function collectSelectionsForNextStep() {
@@ -1366,7 +1466,7 @@
 
     function renderSummary(summary, analysis) {
       setText("analysisSummary", summary.short_summary || "No summary returned.");
-      setText("analysisSubjects", normalizeItems(summary.detected_subjects).join(", ") || "Not detected");
+      setText("analysisSubjects", normalizeItems(summary.detected_subjects).map(function (subject) { return uiText(subject); }).join(", ") || "Not detected");
       setText("analysisGrades", formatRange(summary.detected_grade_range));
       setText("analysisAges", formatRange(summary.detected_age_range));
       var confidence = summary.confidence || {};
@@ -1377,7 +1477,7 @@
       var summaryScore = normalizeMatchScore(summary.match_score);
       var confidenceElement = document.getElementById("analysisSummaryConfidence");
       if (confidenceElement) {
-        confidenceElement.textContent = (summaryScore ? uiText("Match:") + " " + summaryScore + "/10 · " : "") + uiText("Confidence:") + " " + uiText(confidenceText);
+        confidenceElement.textContent = (summaryScore ? uiText("Match:") + " " + summaryScore + "/10 · " : "") + uiText("Confidence:") + " " + uiText(confidence.level || "unclear") + (confidence.note ? " - " + confidence.note : "");
         confidenceElement.className = "analysis-summary-confidence";
         if (summaryScore) {
           confidenceElement.classList.add(getScoreClass(summaryScore));
@@ -1569,7 +1669,7 @@
     function appendCtDetail(container, label, value) {
       var line = document.createElement("div");
       var strong = document.createElement("strong");
-      strong.textContent = label + ": ";
+      strong.textContent = uiText(label) + ": ";
       line.appendChild(strong);
       var text = document.createTextNode(value);
       line.appendChild(text);
@@ -1600,13 +1700,13 @@
 
         var practice = document.createElement("span");
         practice.className = "ct-practice-name";
-        practice.textContent = item.practice;
+        practice.textContent = uiText(item.practice);
         var status = document.createElement("span");
         status.className = "ct-status ct-status-" + item.status.toLowerCase().replace(/[^a-z]+/g, "-");
-        status.textContent = item.status;
+        status.textContent = uiText(item.status);
         var activity = document.createElement("span");
         activity.className = "ct-activity";
-        activity.textContent = item.activity || "No associated activity identified";
+        activity.textContent = item.activity || uiText("No associated activity identified");
 
         summaryGrid.appendChild(practice);
         summaryGrid.appendChild(status);
@@ -1616,7 +1716,7 @@
 
         var detail = document.createElement("div");
         detail.className = "ct-analysis-detail";
-        appendCtDetail(detail, "Evidence", item.evidence || "No sufficient learner evidence identified.");
+        appendCtDetail(detail, "Evidence", item.evidence || uiText("No sufficient learner evidence identified."));
         if (item.limitation) {
           appendCtDetail(detail, "Limitation", item.limitation);
         }
@@ -1652,8 +1752,8 @@
       var lines = [];
       if (meta) {
         if (meta.filename) lines.push(uiText("File:") + " " + meta.filename);
-        if (meta.country) lines.push(uiText("Country:") + " " + meta.country);
-        if (meta.subjects && meta.subjects.length) lines.push(uiText("Subjects:") + " " + meta.subjects.join(", "));
+        if (meta.country) lines.push(uiText("Country:") + " " + uiText(meta.country));
+        if (meta.subjects && meta.subjects.length) lines.push(uiText("Subjects:") + " " + meta.subjects.map(function (subject) { return uiText(subject); }).join(", "));
         if (meta.gradeFrom || meta.gradeTo) lines.push(uiText("Grades:") + " " + (meta.gradeFrom || "?") + " " + uiText("to") + " " + (meta.gradeTo || "?"));
         if (meta.ageFrom || meta.ageTo) lines.push(uiText("Age:") + " " + (meta.ageFrom || "?") + " " + uiText("to") + " " + (meta.ageTo || "?"));
         if (meta.specifics) lines.push(uiText("Specifics:") + " " + meta.specifics);
@@ -1885,7 +1985,7 @@
         link.remove();
         URL.revokeObjectURL(url);
       }).catch(function (error) {
-        window.alert(error.message || "Unable to generate the analysis document.");
+        window.alert(uiText(error.message || "Unable to generate the analysis document."));
       });
     }
 
@@ -1908,7 +2008,7 @@
       var list = document.getElementById("analysisUploadList");
       list.innerHTML = "";
       if (!files.length) {
-        list.textContent = "No additional documents selected yet.";
+        list.textContent = uiText("No additional documents selected yet.");
         return;
       }
       files.forEach(function (file) {
@@ -1953,16 +2053,17 @@
       renderAnalysisFocus(analysis.analysis_focus);
       renderPatternsAcrossLesson(analysis.patterns_across_lesson);
       renderComputationalThinking(analysis.computational_thinking);
-      var privacyWarning = getPrivacyWarningText(summary, analysis);
-      if (privacyWarning) {
-        privacyWarningActive = true;
-        window.localStorage.setItem("step2PrivacyWarning", privacyWarning);
-        setTimeout(function () {
-          openPrivacyModal(privacyWarning);
-        }, 250);
+      privacyWarningMessage = getPrivacyWarningText(summary, analysis);
+      privacyWarningActive = Boolean(privacyWarningMessage);
+      documentTypeWarningMessage = getDocumentTypeWarningText(summary);
+      documentTypeWarningActive = Boolean(documentTypeWarningMessage);
+      if (privacyWarningActive) {
+        window.localStorage.setItem("step2PrivacyWarning", privacyWarningMessage);
       } else {
-        privacyWarningActive = false;
         window.localStorage.removeItem("step2PrivacyWarning");
+      }
+      if (privacyWarningActive || documentTypeWarningActive) {
+        setTimeout(openPendingAnalysisWarning, 250);
       }
 
       var sectionsRoot = document.getElementById("analysisSections");
@@ -2013,9 +2114,8 @@
     });
 
       document.getElementById("continueButton").addEventListener("click", function (event) {
-        if (privacyWarningActive && !privacyExamplesConfirmed) {
+        if (openPendingAnalysisWarning()) {
           event.preventDefault();
-          openPrivacyModal("The uploaded document appears to contain personal data. Please remove or anonymize real personal data before continuing.");
           return;
         }
         event.preventDefault();
@@ -2101,6 +2201,11 @@
     document.getElementById("confirmPrivacyExamples").addEventListener("click", function () {
       privacyExamplesConfirmed = true;
       closePrivacyModal(true);
+      openPendingAnalysisWarning();
+    });
+    document.getElementById("confirmDocumentType").addEventListener("click", function () {
+      documentTypeConfirmed = true;
+      closeDocumentTypeModal(true);
     });
     document.getElementById("citationModalBackdrop").addEventListener("click", function (event) {
       if (event.target === event.currentTarget) {
@@ -2112,13 +2217,18 @@
         closePrivacyModal(false);
       }
     });
+    document.getElementById("documentTypeModalBackdrop").addEventListener("click", function (event) {
+      if (event.target === event.currentTarget) {
+        closeDocumentTypeModal(false);
+      }
+    });
     document.addEventListener("keydown", function (event) {
       if (event.key === "Escape") {
         closeCitationModal();
         closePrivacyModal(false);
+        closeDocumentTypeModal(false);
       }
     });
   </script>
-  <script src="js/i18n.js"></script>
 </body>
 </html>

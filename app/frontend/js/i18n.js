@@ -1,6 +1,17 @@
 (function () {
   var languageKeys = { English: "en", German: "de", Slovak: "sk", Spanish: "es", Czech: "cs", Polish: "pl", Portuguese: "pt", Italian: "it" };
   var messageTranslations = {
+    "No evidence-based strengths were identified in this analysis.": { de: "In dieser Analyse wurden keine belegten Stärken identifiziert.", sk: "V tejto analýze neboli identifikované silné stránky podložené dôkazmi.", es: "No se identificaron fortalezas respaldadas por evidencias en este análisis.", cs: "V této analýze nebyly identifikovány silné stránky podložené důkazy.", pl: "W tej analizie nie zidentyfikowano mocnych stron popartych dowodami.", pt: "Não foram identificados pontos fortes sustentados por evidências nesta análise.", it: "In questa analisi non sono stati individuati punti di forza supportati da evidenze." },
+    "Evidence:": { de: "Beleg:", sk: "Dôkaz:", es: "Evidencia:", cs: "Důkaz:", pl: "Dowód:", pt: "Evidência:", it: "Evidenza:" },
+    "Activity:": { de: "Aktivität:", sk: "Aktivita:", es: "Actividad:", cs: "Aktivita:", pl: "Aktywność:", pt: "Atividade:", it: "Attività:" },
+    "{context}. We will refine the lesson step by step.": { de: "{context}. Wir überarbeiten die Unterrichtsvorbereitung Schritt für Schritt.", sk: "{context}. Plán vyučovania budeme upravovať krok za krokom.", es: "{context}. Mejoraremos el plan de clase paso a paso.", cs: "{context}. Plán lekce budeme upravovat krok za krokem.", pl: "{context}. Będziemy udoskonalać scenariusz lekcji krok po kroku.", pt: "{context}. Vamos melhorar o plano de aula passo a passo.", it: "{context}. Miglioreremo il piano di lezione passo dopo passo." },
+    "{count} change made": { de: "{count} Änderung vorgenommen", sk: "Vykonaná {count} zmena", es: "{count} cambio realizado", cs: "Provedena {count} změna", pl: "Wprowadzono {count} zmianę", pt: "{count} alteração efetuada", it: "{count} modifica apportata" },
+    "{count} changes made": { de: "{count} Änderungen vorgenommen", sk: "Počet vykonaných zmien: {count}", es: "{count} cambios realizados", cs: "Počet provedených změn: {count}", pl: "Liczba wprowadzonych zmian: {count}", pt: "{count} alterações efetuadas", it: "{count} modifiche apportate" },
+    "topic": { de: "Thema", sk: "téma", es: "tema", cs: "téma", pl: "temat", pt: "tema", it: "tema" },
+    "I will start with {topic}.": { de: "Ich beginne mit dem Thema „{topic}“.", sk: "Začneme témou „{topic}“.", es: "Empezaremos por el tema «{topic}».", cs: "Začneme tématem „{topic}“.", pl: "Zaczniemy od tematu „{topic}”.", pt: "Vamos começar pelo tema «{topic}».", it: "Inizieremo dal tema «{topic}»." },
+    "Next, let us look at {topic}.": { de: "Als Nächstes besprechen wir das Thema „{topic}“.", sk: "Ďalej sa pozrieme na tému „{topic}“.", es: "A continuación, veremos el tema «{topic}».", cs: "Dále se podíváme na téma „{topic}“.", pl: "Następnie omówimy temat „{topic}”.", pt: "A seguir, vamos ver o tema «{topic}».", it: "Ora vediamo il tema «{topic}»." },
+    "The uploaded document does not appear to be a lesson plan.": { de: "Das hochgeladene Dokument scheint keine Unterrichtsvorbereitung zu sein.", sk: "Nahraný dokument zrejme nie je plánom vyučovania.", es: "El documento subido no parece ser un plan de clase.", cs: "Nahraný dokument zřejmě není plánem lekce.", pl: "Przesłany dokument nie wydaje się scenariuszem lekcji.", pt: "O documento carregado não parece ser um plano de aula.", it: "Il documento caricato non sembra essere un piano di lezione." },
+    "The uploaded document appears to contain personal data. These details should be removed or anonymized before productive use.": { de: "Das hochgeladene Dokument scheint persönliche Daten zu enthalten. Entferne oder anonymisiere diese vor der weiteren Verwendung.", sk: "Nahraný dokument zrejme obsahuje osobné údaje. Pred ďalším použitím ich odstráňte alebo anonymizujte.", es: "El documento subido parece contener datos personales. Elimínalos o anonimízalos antes de seguir utilizándolo.", cs: "Nahraný dokument zřejmě obsahuje osobní údaje. Před dalším použitím je odstraňte nebo anonymizujte.", pl: "Przesłany dokument wydaje się zawierać dane osobowe. Usuń je lub zanonimizuj przed dalszym użyciem.", pt: "O documento carregado parece conter dados pessoais. Remova-os ou anonimize-os antes de continuar a utilizá-lo.", it: "Il documento caricato sembra contenere dati personali. Rimuovili o rendili anonimi prima di continuare a utilizzarlo." },
     "Please select a country.": { de: "Bitte wähle ein Land aus.", sk: "Vyberte krajinu.", es: "Selecciona un país.", cs: "Vyberte zemi.", pl: "Wybierz kraj.", pt: "Selecione um país.", it: "Seleziona un paese." },
     "Please select at least one subject.": { de: "Bitte wähle mindestens ein Fach aus.", sk: "Vyberte aspoň jeden predmet.", es: "Selecciona al menos una asignatura.", cs: "Vyberte alespoň jeden předmět.", pl: "Wybierz co najmniej jeden przedmiot.", pt: "Selecione pelo menos uma disciplina.", it: "Seleziona almeno una materia." },
     "Please upload your lesson plan.": { de: "Bitte lade deinen Lesson Plan hoch.", sk: "Nahrajte svoj plán vyučovania.", es: "Sube tu plan de clase.", cs: "Nahrajte svůj plán lekce.", pl: "Prześlij swój plan lekcji.", pt: "Carregue o seu plano de aula.", it: "Carica il tuo piano di lezione." },
@@ -185,6 +196,198 @@
     ,"Yes, add that": { de: "Ja, das ergänzen", sk: "Áno, doplniť", es: "Sí, añadirlo", cs: "Ano, přidat", pl: "Tak, dodaj to", pt: "Sim, adicionar", it: "Sì, aggiungilo" }
     ,"Skip for now": { de: "Vorerst überspringen", sk: "Zatiaľ preskočiť", es: "Omitir por ahora", cs: "Prozatím přeskočit", pl: "Pomiń na razie", pt: "Ignorar por agora", it: "Salta per ora" }
   };
+  var germanMessages = {
+    "Copy to clipboard": "In die Zwischenablage kopieren", "Suggested adaptation:": "Anpassungsvorschlag:", "Error:": "Fehler:",
+    "Please specify your country.": "Bitte gib dein Land an.",
+    "Please specify your other country before adding it.": "Bitte gib das weitere Land an, bevor du es hinzufügst.",
+    "Please specify your other subject before adding it.": "Bitte gib das weitere Fach an, bevor du es hinzufügst.",
+    "Unable to save the country. Please try again.": "Das Land konnte nicht gespeichert werden. Bitte versuche es erneut.",
+    "Unable to save the subject. Please try again.": "Das Fach konnte nicht gespeichert werden. Bitte versuche es erneut.",
+    "Unable to load config": "Die Konfiguration konnte nicht geladen werden.", "No settings provided": "Es wurden keine Einstellungen übermittelt.",
+    "Unable to generate the analysis document.": "Das Analysedokument konnte nicht erstellt werden.",
+    "No Mistral API key is configured on this computer yet. Please enter it once in Admin settings; it will be stored locally. Setup details are available there.": "Auf diesem Computer ist noch kein Mistral-API-Schlüssel eingerichtet. Trage ihn einmal in den Admin-Einstellungen ein; er wird lokal gespeichert. Dort findest du auch die Hinweise zur Einrichtung.",
+    "Analyzing lesson plan": "Unterrichtsvorbereitung wird analysiert", "Details:": "Einzelheiten:",
+    "The analysis failed. Please try again.": "Die Analyse ist fehlgeschlagen. Bitte versuche es erneut.", "Analysis failed": "Analyse fehlgeschlagen",
+    "Failed to fetch": "Die Verbindung zum Server ist fehlgeschlagen.",
+    "Science": "Naturwissenschaften", "Technology": "Technik", "Engineering": "Technik und Konstruktion", "Home Economics": "Ernährung und Haushalt", "Geography": "Geografie", "Sustainability": "Nachhaltigkeit",
+    "Mistral API key configured": "Mistral-API-Schlüssel eingerichtet", "Mistral API key missing": "Mistral-API-Schlüssel fehlt",
+    "🔑 Add your API key": "🔑 API-Schlüssel eintragen", "🔒 Your data and API key": "🔒 Deine Daten und dein API-Schlüssel",
+    "Assessment": "Lernzielüberprüfung", "Detected grade range": "Erkannte Schulstufen", "Detected age range": "Erkannte Altersgruppe",
+    "Analyzing": "Wird analysiert", "checking": "Verbindung wird geprüft", "Checking Mistral connection": "Mistral-Verbindung wird geprüft",
+    "Preparing next step...": "Der nächste Schritt wird vorbereitet ...", "Untitled point": "Punkt ohne Titel",
+    "{count} change": "{count} Änderung", "{count} addition": "{count} Ergänzung", "{count} additions": "{count} Ergänzungen",
+    "{count} time adjustment": "{count} Zeitanpassung", "{count} time adjustments": "{count} Zeitanpassungen",
+    "{count} content update": "{count} inhaltliche Änderung", "{count} content updates": "{count} inhaltliche Änderungen",
+    "{count} clarification": "{count} Klarstellung", "{count} clarifications": "{count} Klarstellungen",
+    "{title} updated": "{title} aktualisiert", "steps": "Schritte", "goals": "Ziele", "skills": "Kompetenzen", "materials": "Materialien", "assessment": "Lernzielüberprüfung", "reflection": "Reflexion", "overview": "Überblick",
+    "time adjustment": "Zeitanpassung", "content update": "Inhaltliche Änderung", "addition": "Ergänzung", "clarification": "Klarstellung",
+    "Let us look at {topic}.": "Sehen wir uns das Thema „{topic}“ an.",
+    "The proposed split would reduce the planned time from {before} minutes to {after} minutes. I kept the original total. Please choose a distribution that keeps at least {before} minutes.": "Die vorgeschlagene Aufteilung würde die geplante Zeit von {before} auf {after} Minuten verkürzen. Ich habe die ursprüngliche Gesamtzeit beibehalten. Wähle bitte eine Aufteilung mit mindestens {before} Minuten.",
+    "Information — STEaiM-CT AI Tutor": "Informationen – STEaiM-CT KI-Tutor",
+    "Project Information — STEaiM-CT AI Tutor": "Projektinformationen – STEaiM-CT KI-Tutor",
+    "Admin Settings — STEaiM-CT AI Tutor": "Admin-Einstellungen – STEaiM-CT KI-Tutor",
+    "First Analysis and Suggestions": "Erste Analyse und Vorschläge", "Refining and Improving": "Überarbeiten und verbessern", "Download Result": "Ergebnis herunterladen",
+    "Progress": "Fortschritt", "Lesson plan sections": "Abschnitte der Unterrichtsvorbereitung",
+    "Co-funded by the EU logo": "Logo: Kofinanziert von der Europäischen Union",
+    "The tutor uses the lesson plan text to identify relevant teaching methods and suggest improvements. It keeps the workflow transparent and explains why each suggestion is made.": "Der Tutor erkennt anhand des Textes relevante Unterrichtsmethoden und schlägt Verbesserungen vor. Er macht den Ablauf nachvollziehbar und begründet seine Vorschläge.",
+    "The application runs locally on your computer. For analysis and AI discussions, the relevant lesson-plan text is sent to the configured AI provider, such as Mistral. Uploaded files, logs, and exports are stored in the local project folder.": "Die Anwendung läuft lokal auf deinem Computer. Für die Analyse und die KI-Diskussion werden die benötigten Texte an den eingerichteten KI-Anbieter, zum Beispiel Mistral, gesendet. Hochgeladene Dateien, Protokolle und Exporte werden im lokalen Projektordner gespeichert.",
+    "Download and extract the complete project folder. Do not remove files from the folder.": "Lade den vollständigen Projektordner herunter und entpacke ihn. Entferne keine Dateien daraus.",
+    "On Windows, double-click": "Unter Windows: Doppelklick auf",
+    ". On macOS, double-click": ". Unter macOS: Doppelklick auf",
+    ". On Linux, run": ". Unter Linux: Starte",
+    "On the first start, open": "Öffne beim ersten Start die",
+    ", enter the Mistral API key, and select": ", trage den Mistral-API-Schlüssel ein und wähle",
+    "Return to the start screen and select": "Gehe zur Startseite zurück und wähle",
+    "Choose the country, subject, age or grade range, and upload a PDF, DOCX, or TXT lesson plan.": "Wähle Land, Fach, Alter oder Schulstufen und lade deine Unterrichtsvorbereitung als PDF-, DOCX- oder TXT-Datei hoch.",
+    "Read the strengths, challenges, curriculum connections, and suggested focus points.": "Lies die erkannten Stärken, Herausforderungen, Lehrplanbezüge und vorgeschlagenen Schwerpunkte.",
+    "Answer the tutor's questions or use the quick replies. Your decisions update the lesson-plan preview.": "Beantworte die Fragen des Tutors oder nutze die Antwortvorschläge. Deine Entscheidungen werden in die Vorschau der Unterrichtsvorbereitung übernommen.",
+    "Review the final draft and download it as a DOCX or PDF. Exports are saved locally.": "Prüfe den fertigen Entwurf und lade ihn als DOCX oder PDF herunter. Die Exporte werden lokal gespeichert.",
+    "Internet access is required for package installation and AI requests. If Python is missing on Windows, the launcher offers to download the official installer. On the first installer screen, tick the checkbox": "Für die Paketinstallation und KI-Anfragen brauchst du eine Internetverbindung. Fehlt Python unter Windows, bietet das Startprogramm den Download des offiziellen Installationsprogramms an. Aktiviere auf dessen erster Seite unten das Kontrollkästchen",
+    "at the bottom, then click": "und klicke danach auf",
+    ". On macOS and Linux, install Python 3.11 or newer if needed.": ". Installiere unter macOS und Linux bei Bedarf Python 3.11 oder neuer.",
+    "The API key is stored locally under": "Der API-Schlüssel wird lokal unter",
+    ". Uploaded lesson plans, logs, and exports remain in the local project folder.": " gespeichert. Hochgeladene Unterrichtsvorbereitungen, Protokolle und Exporte bleiben im lokalen Projektordner.",
+    "It is part of a research-oriented project that explores explainable AI-supported lesson planning through a locally running application.": "Der Tutor ist Teil eines Forschungsprojekts, das nachvollziehbare KI-Unterstützung bei der Unterrichtsplanung mit einer lokal laufenden Anwendung untersucht.",
+    "The tutor is designed to be transparent and teacher-friendly, without requiring coding expertise. An internet connection and an API key are required for AI analysis and discussions.": "Der Tutor soll nachvollziehbar und für Lehrkräfte einfach zu bedienen sein. Programmierkenntnisse sind dafür nicht erforderlich. Für KI-Analysen und Diskussionen brauchst du eine Internetverbindung und einen API-Schlüssel.",
+    "For more information, please visit our website:": "Weitere Informationen findest du auf unserer Website:",
+    "PDF, DOCX, TXT - max. 20 MB each": "PDF, DOCX, TXT – jeweils höchstens 20 MB",
+    "No additional documents selected yet.": "Noch keine zusätzlichen Dokumente ausgewählt.",
+    "Select the points you want to refine, add clarifications if needed, and continue to the dialogue.": "Wähle die Punkte aus, die du überarbeiten möchtest, ergänze bei Bedarf weitere Angaben und gehe dann zum Dialog weiter.",
+    "No summary returned.": "Es wurde keine Zusammenfassung erstellt.",
+    "The file is too large. Please upload a file smaller than 20 MB.": "Die Datei ist zu groß. Bitte lade eine Datei mit höchstens 20 MB hoch.",
+    "You also added this note:": "Du hast außerdem diesen Hinweis ergänzt:",
+    "No problem, we will keep this point for later.": "Wir merken uns diesen Punkt für später vor.",
+    "Done. I updated the draft based on your input.": "Ich habe den Entwurf anhand deiner Angaben aktualisiert.",
+    "I could not get an AI response just now. Please try again in a moment or rephrase your message.": "Ich konnte gerade keine KI-Antwort abrufen. Versuche es gleich noch einmal oder formuliere deine Nachricht anders.",
+    "I did not receive a concrete wording suggestion. Please try again, and I will ask for an insert-ready sentence instead of a heading.": "Die KI hat keinen konkreten Formulierungsvorschlag geliefert. Versuche es noch einmal, damit ich einen direkt verwendbaren Text anfordern kann.",
+    "The timing is tight, so I did not shorten any activity. I kept the original step durations. I can add time, add another lesson, or move an activity into another lesson.": "Da die Zeit knapp bemessen ist, habe ich keine Aktivität verkürzt. Ich kann mehr Zeit einplanen, eine weitere Unterrichtsstunde ergänzen oder eine Aktivität dorthin verschieben.",
+    "That gives us a solid draft. The preview on the right now shows the refined version. You can continue to the download step whenever you are ready.": "Die Vorschau rechts zeigt jetzt den überarbeiteten Entwurf. Wenn du bereit bist, kannst du zum Download weitergehen.",
+    "AI Tutor for Lesson Plans": "KI-Tutor für Unterrichtsvorbereitungen",
+    "Lesson Plan": "Unterrichtsvorbereitung",
+    "lesson plan": "Unterrichtsvorbereitung",
+    "Please upload your lesson plan.": "Bitte lade deine Unterrichtsvorbereitung hoch.",
+    "Prototype 1.1 of an AI tutor that provides feedback on lesson plans.": "Prototyp 1.1 eines KI-Tutors, der Feedback zu Unterrichtsvorbereitungen gibt.",
+    "* Upload your lesson plan": "* Lade deine Unterrichtsvorbereitung hoch",
+    "Here is what we found in your lesson plan": "Das haben wir in deiner Unterrichtsvorbereitung gefunden",
+    "Lesson plan summary": "Zusammenfassung der Unterrichtsvorbereitung",
+    "We analyzed your uploaded lesson plan and identified the points below.": "Wir haben deine hochgeladene Unterrichtsvorbereitung analysiert und die folgenden Punkte festgestellt.",
+    "My lesson plan": "Meine Unterrichtsvorbereitung",
+    "Welcome. We will refine the lesson together, one decision at a time.": "Willkommen. Wir überarbeiten deine Unterrichtsvorbereitung gemeinsam, eine Entscheidung nach der anderen.",
+    "I want to make the lesson easier to adapt for different learners.": "Ich möchte die Unterrichtsvorbereitung leichter an unterschiedliche Lernende anpassen können.",
+    "The left side is the decision space. The right side shows the lesson plan as it changes.": "Links triffst du Entscheidungen. Rechts siehst du, wie sich die Unterrichtsvorbereitung verändert.",
+    "Your AI tutor is asking questions to improve your lesson plan.": "Dein KI-Tutor stellt Fragen, um deine Unterrichtsvorbereitung zu verbessern.",
+    "Final lesson plan preview": "Vorschau der fertigen Unterrichtsvorbereitung",
+    "Please review the final version of your lesson plan before saving or downloading.": "Prüfe die fertige Unterrichtsvorbereitung vor dem Speichern oder Herunterladen.",
+    "Finish lesson plan": "Unterrichtsvorbereitung abschließen",
+    "The AI tutor analyses your uploaded lesson plan and offers structured feedback in categories such as didactical approaches, skills, curriculum connections, potential challenges, and opportunities.": "Der KI-Tutor analysiert deine Unterrichtsvorbereitung und gibt strukturiertes Feedback zu Didaktik, Kompetenzen, Lehrplanbezügen, möglichen Herausforderungen und Verbesserungsideen.",
+    "The STEaiM-CT prototype is designed to support teachers in reflecting on didactics, skills, structure, and curriculum alignment in their lesson plans.": "Der STEaiM-CT-Prototyp unterstützt Lehrkräfte dabei, Didaktik, Kompetenzen, Aufbau und Lehrplanbezug ihrer Unterrichtsvorbereitungen zu reflektieren.",
+    "Evidence-based feedback on computational thinking practices performed by learners in the lesson plan.": "Beleggestütztes Feedback zu Computational Thinking: Welche Denkweisen wenden die Lernenden in den geplanten Aktivitäten an?",
+    "Focus on this?": "Diesen Punkt vertiefen?",
+    "Identified point": "Festgestellter Punkt",
+    "Why we mentioned this": "Begründung",
+    "Include in download": "In den Download aufnehmen",
+    "Suggested next step": "Vorschlag für den nächsten Schritt",
+    "Back": "Zurück",
+    "Back to start": "Zurück zum Start",
+    "Continue": "Weiter",
+    "Close": "Schließen",
+    "English (default)": "Englisch (Standard)",
+    "English": "Englisch", "German": "Deutsch", "Slovak": "Slowakisch", "Spanish": "Spanisch",
+    "Czech": "Tschechisch", "Polish": "Polnisch", "Portuguese": "Portugiesisch", "Italian": "Italienisch",
+    "Czech Republic": "Tschechien", "Poland": "Polen", "Portugal": "Portugal", "Italy": "Italien",
+    "Arts": "Kunst", "Informatics / CS": "Informatik",
+    "Decomposition": "Zerlegung",
+    "Pattern recognition / generalisation": "Mustererkennung / Verallgemeinerung",
+    "Abstraction": "Abstraktion", "Algorithmic thinking": "Algorithmisches Denken",
+    "Testing / debugging / evaluation": "Testen / Fehlersuche / Bewertung",
+    "Data / representation": "Daten / Darstellung",
+    "Present": "Erkannt", "Opportunity": "Ansatzpunkt", "Not identified": "Nicht erkannt",
+    "No associated activity identified": "Keine zugehörige Aktivität erkannt",
+    "No sufficient learner evidence identified.": "Keine eindeutigen Belege für eine entsprechende Aktivität der Lernenden gefunden.",
+    "Limitation": "Einschränkung", "Possible refinement": "Mögliche Verbesserung", "Positive note": "Stärke",
+    "tight": "knapp bemessen", "too tight": "zu knapp bemessen", "balanced": "ausgewogen",
+    "clear": "klar", "good": "gut", "weak": "schwach ausgeprägt", "plausible": "plausibel",
+    "partially fitting": "teilweise passend", "mostly fitting": "überwiegend passend", "not suitable": "nicht passend",
+    "not applicable": "nicht zutreffend", "not aligned": "nicht abgestimmt", "partially aligned": "teilweise abgestimmt",
+    "aligned": "abgestimmt", "too abstract": "zu abstrakt", "too detailed": "zu ausführlich",
+    "No changes yet": "Noch keine Änderungen", "Changed": "Geändert",
+    "Subject:": "Fach:", "Subject(s):": "Fach/Fächer:", "Grade range:": "Schulstufen:", "Age range:": "Alter:",
+    "n/a": "keine Angabe", "Step": "Schritt", "duration": "Dauer", "title": "Titel", "description": "Beschreibung", "note": "Hinweis",
+    "Cited text:": "Zitierter Text:", "Context before:": "Kontext davor:", "Context after:": "Kontext danach:",
+    "Uploaded lesson plan": "Hochgeladene Unterrichtsvorbereitung",
+    "Didactical approaches": "Didaktische Ansätze", "Challenges (potential problems)": "Mögliche Herausforderungen",
+    "Skills that could/would be trained": "Geförderte Kompetenzen", "Questions to clarify": "Offene Fragen",
+    "Connections to the curriculum": "Lehrplanbezüge", "Hidden opportunities": "Weitere Ansatzpunkte", "Category": "Kategorie",
+    "Only numeric characters are allowed. Non-numeric text was removed.": "Hier sind nur Zahlen erlaubt. Andere Zeichen wurden entfernt.",
+    "Only numeric characters are allowed. Please enter digits only.": "Hier sind nur Zahlen erlaubt. Bitte gib ausschließlich Ziffern ein.",
+    "Please enter only numbers in these fields.": "Bitte gib in diesen Feldern nur Zahlen ein.",
+    "Please enter grade values as numbers, for example '4'.": "Bitte gib die Schulstufe als Zahl ein, zum Beispiel 4.",
+    "Please enter age values as numbers, for example '11'.": "Bitte gib das Alter als Zahl ein, zum Beispiel 11.",
+    "Please specify your other subject.": "Bitte gib das weitere Fach an.",
+    "Please enter both age fields or leave them blank.": "Bitte fülle beide Altersfelder aus oder lasse beide leer.",
+    "Please enter a valid age range.": "Bitte gib einen gültigen Altersbereich ein.",
+    "Please make sure the age range is valid.": "Bitte prüfe, ob das angegebene Mindestalter kleiner oder gleich dem Höchstalter ist.",
+    "Please upload a PDF, DOCX, or TXT file.": "Bitte lade eine PDF-, DOCX- oder TXT-Datei hoch.",
+    "File is too large. Maximum size is 20 MB.": "Die Datei ist zu groß. Die maximale Größe beträgt 20 MB.",
+    "Analyzing...": "Wird analysiert ...", "Uploading...": "Wird hochgeladen ...", "error": "Fehler",
+    "Unable to load countries.": "Die Länderliste konnte nicht geladen werden.",
+    "Setup required": "Einrichtung erforderlich", "Setup status unavailable": "Einrichtungsstatus nicht verfügbar",
+    "Add the AI API key": "API-Schlüssel für die KI eintragen",
+    "The tutor could not verify its setup. Open Admin settings for the detailed system check.": "Der Tutor konnte seine Einrichtung nicht prüfen. Öffne die Admin-Einstellungen für die ausführliche Systemprüfung.",
+    "This computer is missing {items}. Open Admin settings to see the detailed system check and next steps.": "Auf diesem Computer fehlt Folgendes: {items}. In den Admin-Einstellungen findest du die ausführliche Systemprüfung und die nächsten Schritte.",
+    "the Mistral API key": "der Mistral-API-Schlüssel", "DOCX/PDF export packages": "die DOCX-/PDF-Exportpakete",
+    "required local folders": "die erforderlichen lokalen Ordner", " and ": " und ",
+    "Checking configuration...": "Konfiguration wird geprüft ...", "Checking...": "Wird geprüft ...",
+    "Checking local setup...": "Lokale Einrichtung wird geprüft ...", "Loading prompt paths...": "Prompt-Dateien werden geladen ...",
+    "available": "vorhanden", "missing": "fehlt", "unknown": "unbekannt", "default": "Standard", "not set": "nicht festgelegt",
+    "Missing export packages: ": "Fehlende Exportpakete: ", "Missing folders: ": "Fehlende Ordner: ",
+    "Python {version} detected": "Python {version} erkannt",
+    "Configured. Model: {model}. API URL: {url}": "Eingerichtet. Modell: {model}. API-URL: {url}",
+    "No API key configured. Enter it below; it will be stored locally in {path}.": "Kein API-Schlüssel eingerichtet. Gib ihn unten ein; er wird lokal unter {path} gespeichert.",
+    "Using local folder: {path}": "Verwendeter lokaler Ordner: {path}", "Curricula folder not found.": "Der Lehrplanordner wurde nicht gefunden.",
+    "Logs and exports are stored in: {path}": "Protokolle und Exporte werden hier gespeichert: {path}",
+    "Output folder not found.": "Der Ausgabeordner wurde nicht gefunden.", "Status unavailable.": "Status nicht verfügbar.",
+    "Unable to load settings status.": "Der Status der Einstellungen konnte nicht geladen werden.",
+    "Saving settings...": "Einstellungen werden gespeichert ...", "Unable to save settings.": "Die Einstellungen konnten nicht gespeichert werden.",
+    "The API Key is now stored locally under {path}.": "Der API-Schlüssel ist jetzt lokal unter {path} gespeichert.",
+    "API URL": "API-URL", "Model": "Modell", "API key": "API-Schlüssel", "Enter the local API key": "Lokalen API-Schlüssel eingeben",
+    "This area shows local configuration status for the tutor. Your API key is stored in a local key file.": "Hier siehst du den Status der lokalen Tutor-Konfiguration. Dein API-Schlüssel wird in einer lokalen Schlüsseldatei gespeichert.",
+    "These files define how the AI is instructed. Edit them locally if you want to change the tutor's behaviour.": "Diese Dateien enthalten die Anweisungen an die KI. Du kannst sie lokal bearbeiten, um das Verhalten des Tutors anzupassen.",
+    "Change these values if you want to point the tutor to a different Mistral-compatible endpoint or model. Leave the API key empty to keep the current key. It is stored locally on this computer.": "Hier kannst du einen anderen Mistral-kompatiblen API-Endpunkt oder ein anderes Modell einstellen. Lasse das Feld für den API-Schlüssel leer, um den bisherigen Schlüssel beizubehalten. Er wird lokal auf diesem Computer gespeichert.",
+    "This does not comply with the tutor's data-protection guidance if these are real personal data. Only continue if the AI is mistaken and the details are fictional examples or test data.": "Falls es sich um echte personenbezogene Daten handelt, entspricht das nicht den Datenschutzhinweisen des Tutors. Fahre nur fort, wenn die KI sich geirrt hat und die Angaben erfundene Beispiele oder Testdaten sind.",
+    "Go back and remove the data": "Zurück und persönliche Daten entfernen",
+    "No analysis data found yet. Please go back and upload a lesson plan first.": "Es liegt noch keine Analyse vor. Gehe zurück und lade zuerst eine Unterrichtsvorbereitung hoch.",
+    "Unable to discuss this point.": "Dieser Punkt konnte nicht besprochen werden.", "Unable to prepare the next step.": "Der nächste Schritt konnte nicht vorbereitet werden.",
+    "Clear the visible conversation and restart the refinement questions?": "Die sichtbare Unterhaltung löschen und die Fragen zur Überarbeitung neu starten?",
+    "Overview changed based on our discussion.": "Der Überblick wurde anhand unserer Diskussion angepasst.",
+    "Unknown country": "Land nicht angegeben", "No draft found": "Kein Entwurf vorhanden",
+    "Please return to Step 3 first.": "Bitte gehe zuerst zu Schritt 3 zurück.",
+    "No draft found. Please return to Step 3 first.": "Kein Entwurf vorhanden. Bitte gehe zuerst zu Schritt 3 zurück.",
+    "No draft found. Please go back to Step 3 first.": "Kein Entwurf vorhanden. Bitte gehe zuerst zu Schritt 3 zurück.",
+    "Please return to Step 3 and create a draft first.": "Bitte gehe zu Schritt 3 zurück und erstelle zuerst einen Entwurf.",
+    "{count} changes": "{count} Änderungen", "{count} strengths": "{count} Stärken",
+    "Creating {format}...": "{format} wird erstellt ...", "{format} downloaded successfully.": "{format} wurde erfolgreich heruntergeladen.",
+    "Unable to export {format}.": "Der Export als {format} ist fehlgeschlagen.",
+    "Initial strengths": "Ursprüngliche Stärken", "Nothing to copy yet.": "Es gibt noch nichts zum Kopieren.",
+    "Draft copied to clipboard.": "Der Entwurf wurde in die Zwischenablage kopiert.", "Could not copy to clipboard.": "Der Entwurf konnte nicht in die Zwischenablage kopiert werden.",
+    "Updated fields in the selected step.": "Felder im ausgewählten Schritt aktualisiert.", "Updated based on our discussion.": "Anhand unserer Diskussion aktualisiert.",
+    "Strong real-world connection": "Klarer Alltagsbezug", "Clear learning goals": "Klare Lernziele",
+    "Good use of prior knowledge activation": "Vorwissen wird gezielt aktiviert", "Logical sequence of activities": "Schlüssiger Ablauf der Aktivitäten", "Variety of methods": "Methodenvielfalt",
+    "The topic is relevant and connected to students' lives. This makes the lesson meaningful and gives learners a clear reason to engage.": "Das Thema knüpft an den Alltag der Lernenden an. Dadurch wird seine Bedeutung nachvollziehbar und die Auseinandersetzung damit unterstützt.",
+    "The goals are specific and measurable. This helps learners understand what they should achieve and makes progress easier to assess.": "Die Ziele sind konkret und überprüfbar. Dadurch verstehen die Lernenden, was sie erreichen sollen, und Lernfortschritte lassen sich leichter erkennen.",
+    "Activating prior knowledge at the beginning. This creates a useful bridge to new content and helps learners connect the lesson to what they already know.": "Zu Beginn wird Vorwissen aktiviert. Das erleichtert den Einstieg in neue Inhalte und hilft den Lernenden, an Bekanntes anzuknüpfen.",
+    "The flow of the lesson is well structured. This supports a smooth progression from introduction to practice and keeps the learning process easy to follow.": "Der Unterrichtsablauf ist klar strukturiert. Das erleichtert den Übergang vom Einstieg zur Anwendung und macht den Lernprozess nachvollziehbar.",
+    "The plan uses a good mix of teaching and learning methods. This supports different ways of learning and helps maintain attention throughout the lesson.": "Die Vorbereitung verbindet verschiedene Lehr- und Lernmethoden. Das unterstützt unterschiedliche Lernwege und hilft, die Aufmerksamkeit aufrechtzuerhalten.",
+    "Clarify the main learning goal for the lesson.": "Das zentrale Lernziel der Unterrichtsstunde klären.",
+    "Make the connection between task and outcome easier to follow.": "Den Zusammenhang zwischen Aufgabe und Lernergebnis deutlicher machen.",
+    "Worksheets or task cards": "Arbeitsblätter oder Aufgabenkarten", "Boards or shared digital notes": "Tafel oder gemeinsame digitale Notizen",
+    "Any subject-specific materials from the lesson plan": "Fachspezifische Materialien aus der Unterrichtsvorbereitung",
+    "Observation during group work": "Beobachtung während der Gruppenarbeit", "Short reflection or exit ticket": "Kurze Reflexion oder Abschlussfrage", "Optional presentation criteria": "Bei Bedarf Kriterien für die Präsentation",
+    "Leave space for a closing reflection on what was learned and what should change next time.": "Eine Abschlussreflexion einplanen: Was wurde gelernt und was sollte beim nächsten Mal geändert werden?"
+  };
+  Object.keys(germanMessages).forEach(function (key) {
+    messageTranslations[key] = Object.assign({}, messageTranslations[key], { de: germanMessages[key] });
+  });
   var translations = [
     [".header-subtitle", "AI Tutor for Lesson Plans", { de: "KI-Tutor für Unterrichtspläne", sk: "AI tutor pre prípravy na vyučovanie", es: "Tutor de IA para planes de clase", cs: "AI tutor pro přípravy na vyučování", pl: "Tutor AI do planów lekcji", pt: "Tutor de IA para planos de aula", it: "Tutor IA per piani di lezione" }],
     [".header-note", "Prototype 1.1", { de: "Prototyp 1.1", sk: "Prototyp 1.1", es: "Prototipo 1.1", cs: "Prototyp 1.1", pl: "Prototyp 1.1", pt: "Protótipo 1.1", it: "Prototipo 1.1" }],
@@ -198,10 +401,10 @@
     ["#projectButton .button-text", "Information about the project", { de: "Informationen über das Projekt", sk: "Informácie o projekte", es: "Información sobre el proyecto", cs: "Informace o projektu", pl: "Informacje o projekcie", pt: "Informações sobre o projeto", it: "Informazioni sul progetto" }],
     ["#settingsButton .button-text", "Admin settings", { de: "Admin-Einstellungen", sk: "Nastavenia správcu", es: "Configuración de administración", cs: "Nastavení správce", pl: "Ustawienia administratora", pt: "Definições de administração", it: "Impostazioni amministratore" }],
     ["#configureApiKeyButton .button-text", "Open Admin settings", { de: "Admin-Einstellungen öffnen", sk: "Otvoriť nastavenia správcu", es: "Abrir configuración de administración", cs: "Otevřít nastavení správce", pl: "Otwórz ustawienia administratora", pt: "Abrir definições de administração", it: "Apri impostazioni amministratore" }],
-    [".start-card h1", "Welcome!", { de: "Willkommen!", sk: "Vitajte!", es: "¡Bienvenido!", cs: "Vítejte!", pl: "Witamy!", pt: "Bem-vindo!", it: "Benvenuto!" }],
-    [".start-card p.description:nth-of-type(1)", "Prototype 1.1 of an AI tutor that provides feedback on lesson plans.", { de: "Prototyp 1.1 eines KI-Tutors, der Feedback zu Lesson Plans gibt.", sk: "Prototyp 1.1 AI tutora, ktorý poskytuje spätnú väzbu k plánom vyučovania.", es: "Prototipo 1.1 de un tutor de IA que ofrece comentarios sobre planes de clase.", cs: "Prototyp 1.1 AI tutora poskytujícího zpětnou vazbu k plánům lekcí.", pl: "Prototyp 1.1 tutora AI udzielającego informacji zwrotnych o planach lekcji.", pt: "Protótipo 1.1 de um tutor de IA que fornece feedback sobre planos de aula.", it: "Prototipo 1.1 di un tutor IA che fornisce feedback sui piani di lezione." }],
-    [".start-card p.description:nth-of-type(2)", "Tell us the country of the lesson plan, the children's grade level, and the subject, then upload your lesson plan. Important: remove all personal information first. No names and no clues about who the children are; upload only your own work. The children's rights and copyright must be respected.", { de: "Gib das Land des Lehrplans, die Schulstufe der Kinder sowie das Fach an und lade deine Unterrichtsvorbereitung hoch. Wichtig! Entferne davor alle persönlichen Daten. Keine Namen, keine Hinweise darauf, wer die Kinder sind, nur deine eigenen Arbeiten. Die Rechte der Kinder und das Urheberrecht müssen gewahrt bleiben.", sk: "Uveďte krajinu, ročník detí a predmet a potom nahrajte plán vyučovania. Dôležité! Najprv odstráňte všetky osobné údaje. Žiadne mená ani náznaky, o ktoré deti ide; nahrajte iba vlastnú prácu. Musia byť rešpektované práva detí a autorské práva.", es: "Indica el país del plan, el curso de los niños y la asignatura, y después sube tu plan. Importante: elimina antes todos los datos personales. No incluyas nombres ni pistas sobre quiénes son los niños; sube únicamente tu propio trabajo. Deben respetarse los derechos de los niños y los derechos de autor.", cs: "Uveďte zemi plánu, ročník dětí a předmět a poté nahrajte svůj plán. Důležité: nejprve odstraňte všechny osobní údaje. Neuvádějte jména ani náznaky, o které děti jde; nahrajte pouze vlastní práci. Je nutné respektovat práva dětí a autorská práva.", pl: "Podaj kraj, klasę dzieci i przedmiot, a następnie prześlij plan lekcji. Ważne: najpierw usuń wszystkie dane osobowe. Bez nazwisk i wskazówek, kim są dzieci; prześlij wyłącznie własną pracę. Należy respektować prawa dzieci i prawa autorskie.", pt: "Indique o país do plano, o ano escolar das crianças e a disciplina e, em seguida, carregue o seu plano. Importante: remova primeiro todos os dados pessoais. Não inclua nomes nem pistas sobre quem são as crianças; carregue apenas o seu próprio trabalho. Os direitos das crianças e os direitos de autor devem ser respeitados.", it: "Indica il paese del piano, la classe dei bambini e la materia, poi carica il tuo piano. Importante: prima rimuovi tutti i dati personali. Niente nomi né indizi sull'identità dei bambini; carica solo il tuo lavoro. Devono essere rispettati i diritti dei bambini e il diritto d'autore." }],
-    [".start-card p.description:nth-of-type(3)", "You are welcome to use your native language of course ;)", { de: "Du kannst natürlich deine Muttersprache verwenden ;)", sk: "Samozrejme môžete používať svoj materinský jazyk ;)", es: "Por supuesto, puedes usar tu lengua materna ;)", cs: "Samozřejmě můžete používat svůj mateřský jazyk ;)", pl: "Oczywiście możesz używać swojego języka ojczystego ;)", pt: "Pode naturalmente usar a sua língua materna ;)", it: "Puoi naturalmente usare la tua lingua madre ;)" }],
+    [".start-page .start-card h1", "Welcome!", { de: "Willkommen!", sk: "Vitajte!", es: "¡Bienvenido!", cs: "Vítejte!", pl: "Witamy!", pt: "Bem-vindo!", it: "Benvenuto!" }],
+    [".start-page .start-card p.description:nth-of-type(1)", "Prototype 1.1 of an AI tutor that provides feedback on lesson plans.", { de: "Prototyp 1.1 eines KI-Tutors, der Feedback zu Lesson Plans gibt.", sk: "Prototyp 1.1 AI tutora, ktorý poskytuje spätnú väzbu k plánom vyučovania.", es: "Prototipo 1.1 de un tutor de IA que ofrece comentarios sobre planes de clase.", cs: "Prototyp 1.1 AI tutora poskytujícího zpětnou vazbu k plánům lekcí.", pl: "Prototyp 1.1 tutora AI udzielającego informacji zwrotnych o planach lekcji.", pt: "Protótipo 1.1 de um tutor de IA que fornece feedback sobre planos de aula.", it: "Prototipo 1.1 di un tutor IA che fornisce feedback sui piani di lezione." }],
+    [".start-page .start-card p.description:nth-of-type(2)", "Tell us the country of the lesson plan, the children's grade level, and the subject, then upload your lesson plan. Important: remove all personal information first. No names and no clues about who the children are; upload only your own work. The children's rights and copyright must be respected.", { de: "Gib das Land des Lehrplans, die Schulstufe der Kinder sowie das Fach an und lade deine Unterrichtsvorbereitung hoch. Wichtig! Entferne davor alle persönlichen Daten. Keine Namen, keine Hinweise darauf, wer die Kinder sind, nur deine eigenen Arbeiten. Die Rechte der Kinder und das Urheberrecht müssen gewahrt bleiben.", sk: "Uveďte krajinu, ročník detí a predmet a potom nahrajte plán vyučovania. Dôležité! Najprv odstráňte všetky osobné údaje. Žiadne mená ani náznaky, o ktoré deti ide; nahrajte iba vlastnú prácu. Musia byť rešpektované práva detí a autorské práva.", es: "Indica el país del plan, el curso de los niños y la asignatura, y después sube tu plan. Importante: elimina antes todos los datos personales. No incluyas nombres ni pistas sobre quiénes son los niños; sube únicamente tu propio trabajo. Deben respetarse los derechos de los niños y los derechos de autor.", cs: "Uveďte zemi plánu, ročník dětí a předmět a poté nahrajte svůj plán. Důležité: nejprve odstraňte všechny osobní údaje. Neuvádějte jména ani náznaky, o které děti jde; nahrajte pouze vlastní práci. Je nutné respektovat práva dětí a autorská práva.", pl: "Podaj kraj, klasę dzieci i przedmiot, a następnie prześlij plan lekcji. Ważne: najpierw usuń wszystkie dane osobowe. Bez nazwisk i wskazówek, kim są dzieci; prześlij wyłącznie własną pracę. Należy respektować prawa dzieci i prawa autorskie.", pt: "Indique o país do plano, o ano escolar das crianças e a disciplina e, em seguida, carregue o seu plano. Importante: remova primeiro todos os dados pessoais. Não inclua nomes nem pistas sobre quem são as crianças; carregue apenas o seu próprio trabalho. Os direitos das crianças e os direitos de autor devem ser respeitados.", it: "Indica il paese del piano, la classe dei bambini e la materia, poi carica il tuo piano. Importante: prima rimuovi tutti i dati personali. Niente nomi né indizi sull'identità dei bambini; carica solo il tuo lavoro. Devono essere rispettati i diritti dei bambini e il diritto d'autore." }],
+    [".start-page .start-card p.description:nth-of-type(3)", "You are welcome to use your native language of course ;)", { de: "Du kannst natürlich deine Muttersprache verwenden ;)", sk: "Samozrejme môžete používať svoj materinský jazyk ;)", es: "Por supuesto, puedes usar tu lengua materna ;)", cs: "Samozřejmě můžete používat svůj mateřský jazyk ;)", pl: "Oczywiście możesz używać swojego języka ojczystego ;)", pt: "Pode naturalmente usar a sua língua materna ;)", it: "Puoi naturalmente usare la tua lingua madre ;)" }],
     [".lesson-card .section-heading h1", "Please answer these questions", { de: "Bitte beantworte diese Fragen", sk: "Odpovedzte na tieto otázky", es: "Responde a estas preguntas", cs: "Odpovězte na tyto otázky", pl: "Odpowiedz na te pytania", pt: "Responda a estas perguntas", it: "Rispondi a queste domande" }],
     [".lesson-card .section-text", "The more information you provide, the better the feedback will be. Fields marked with * are mandatory.", { de: "Je mehr Informationen du angibst, desto besser wird das Feedback. Mit * markierte Felder sind Pflichtfelder.", sk: "Čím viac informácií uvediete, tým lepšia bude spätná väzba. Polia označené * sú povinné.", es: "Cuanta más información proporciones, mejores serán los comentarios. Los campos marcados con * son obligatorios.", cs: "Čím více informací uvedete, tím lepší bude zpětná vazba. Pole označená * jsou povinná.", pl: "Im więcej informacji podasz, tym lepsza będzie informacja zwrotna. Pola oznaczone * są obowiązkowe.", pt: "Quanto mais informações fornecer, melhor será o feedback. Os campos marcados com * são obrigatórios.", it: "Più informazioni fornisci, più preciso sarà il feedback. I campi contrassegnati con * sono obbligatori." }],
     [".country-inline-row label", "* Country", { de: "* Land", sk: "* Krajina", es: "* País", cs: "* Země", pl: "* Kraj", pt: "* País", it: "* Paese" }],
@@ -230,8 +433,8 @@
     ["#ageFrom", "From", { de: "Von", sk: "Od", es: "Desde", cs: "Od", pl: "Od", pt: "De", it: "Da" }],
     ["#ageTo", "To", { de: "Bis", sk: "Do", es: "Hasta", cs: "Do", pl: "Do", pt: "Até", it: "A" }],
     ["#specifics", "Any specific information we should know?", { de: "Gibt es besondere Informationen?", sk: "Sú nejaké špecifické informácie?", es: "¿Hay alguna información específica que debamos conocer?", cs: "Je něco konkrétního, co bychom měli vědět?", pl: "Czy są jakieś szczególne informacje?", pt: "Há alguma informação específica que devamos saber?", it: "Ci sono informazioni specifiche che dovremmo sapere?" }],
-    [".form-actions > .action-link", "Back", { de: "Zurück", sk: "Späť", es: "Atrás", cs: "Zpět", pl: "Wstecz", pt: "Voltar", it: "Indietro" }],
-    ["#continueButton", "Continue", { de: "Weiter", sk: "Pokračovať", es: "Continuar", cs: "Pokračovat", pl: "Dalej", pt: "Continuar", it: "Continua" }],
+    [".form-actions > .action-link .button-text", "Back", { de: "Zurück", sk: "Späť", es: "Atrás", cs: "Zpět", pl: "Wstecz", pt: "Voltar", it: "Indietro" }],
+    [".lesson-form #continueButton", "Continue", { de: "Weiter", sk: "Pokračovať", es: "Continuar", cs: "Pokračovat", pl: "Dalej", pt: "Continuar", it: "Continua" }],
     [".language-picker label", "Tutor language", { de: "Tutor-Sprache", sk: "Jazyk tutora", es: "Idioma del tutor", cs: "Jazyk tutora", pl: "Język tutora", pt: "Idioma do tutor", it: "Lingua del tutor" }],
     [".analysis-hero h1", "Here is what we found in your lesson plan", { de: "Das haben wir in deinem Lesson Plan gefunden", sk: "Toto sme našli vo vašom pláne vyučovania", es: "Esto es lo que encontramos en tu plan de clase", cs: "Toto jsme našli ve vašem plánu lekce", pl: "Oto, co znaleźliśmy w Twoim planie lekcji", pt: "Isto é o que encontrámos no seu plano de aula", it: "Ecco cosa abbiamo trovato nel tuo piano di lezione" }],
     [".analysis-summary-panel h2", "Lesson plan summary", { de: "Zusammenfassung des Lesson Plans", sk: "Zhrnutie plánu vyučovania", es: "Resumen del plan de clase", cs: "Shrnutí plánu lekce", pl: "Podsumowanie planu lekcji", pt: "Resumo do plano de aula", it: "Riepilogo del piano di lezione" }],
@@ -239,17 +442,22 @@
     [".analysis-hero-copy", "Review the points below. Select what you would like us to focus on in the next step. You can also add more details or clarify if needed.", { de: "Prüfe die folgenden Punkte. Wähle aus, worauf wir uns im nächsten Schritt konzentrieren sollen. Du kannst außerdem Details ergänzen oder etwas klarstellen.", sk: "Prezrite si body nižšie. Vyberte, na čo sa máme zamerať v ďalšom kroku. V prípade potreby môžete doplniť podrobnosti alebo niečo objasniť.", es: "Revisa los puntos siguientes. Selecciona en qué quieres que nos centremos después. También puedes añadir detalles o aclaraciones.", cs: "Prohlédněte si níže uvedené body. Vyberte, na co se máme zaměřit v dalším kroku. V případě potřeby můžete doplnit podrobnosti nebo něco upřesnit.", pl: "Przejrzyj poniższe punkty. Wybierz, na czym mamy skupić się w następnym kroku. Możesz też dodać szczegóły lub wyjaśnienia.", pt: "Reveja os pontos abaixo. Selecione aquilo em que devemos focar no próximo passo. Também pode adicionar detalhes ou esclarecimentos.", it: "Esamina i punti seguenti. Seleziona su cosa concentrarci nel prossimo passaggio. Puoi anche aggiungere dettagli o chiarimenti." }],
     [".analysis-callout > div:nth-child(2) > p:first-child", "We analyzed your uploaded lesson plan and identified the points below.", { de: "Wir haben deinen hochgeladenen Lesson Plan analysiert und die folgenden Punkte identifiziert.", sk: "Analyzovali sme váš nahraný plán vyučovania a identifikovali sme nasledujúce body.", es: "Hemos analizado tu plan de clase y hemos identificado los puntos siguientes.", cs: "Analyzovali jsme váš nahraný plán lekce a identifikovali následující body.", pl: "Przeanalizowaliśmy przesłany plan lekcji i zidentyfikowaliśmy poniższe punkty.", pt: "Analisámos o seu plano de aula e identificámos os pontos abaixo.", it: "Abbiamo analizzato il piano di lezione caricato e identificato i punti seguenti." }],
     [".analysis-callout-title", "Uploaded file", { de: "Hochgeladene Datei", sk: "Nahraný súbor", es: "Archivo cargado", cs: "Nahraný soubor", pl: "Przesłany plik", pt: "Ficheiro carregado", it: "File caricato" }],
-    [".summary-chip:nth-of-type(1) .summary-chip-label", "Detected subjects", { de: "Erkannte Fächer", sk: "Identifikované predmety", es: "Asignaturas detectadas", cs: "Zjištěné předměty", pl: "Wykryte przedmioty", pt: "Disciplinas detetadas", it: "Materie rilevate" }],
-    [".summary-chip:nth-of-type(2) .summary-chip-label", "Detected grade range", { de: "Erkannter Schulstufenbereich", sk: "Identifikovaný rozsah ročníkov", es: "Intervalo de cursos detectado", cs: "Zjištěný rozsah ročníků", pl: "Wykryty zakres klas", pt: "Intervalo de anos detetado", it: "Intervallo di classi rilevato" }],
-    [".summary-chip:nth-of-type(3) .summary-chip-label", "Detected age range", { de: "Erkannter Altersbereich", sk: "Identifikovaný vekový rozsah", es: "Intervalo de edad detectado", cs: "Zjištěný věkový rozsah", pl: "Wykryty zakres wieku", pt: "Intervalo de idades detetado", it: "Intervallo di età rilevato" }],
+    [".summary-grid:not(#analysisFocusGrid) > .summary-chip:nth-of-type(1) .summary-chip-label", "Detected subjects", { de: "Erkannte Fächer", sk: "Identifikované predmety", es: "Asignaturas detectadas", cs: "Zjištěné předměty", pl: "Wykryte przedmioty", pt: "Disciplinas detetadas", it: "Materie rilevate" }],
+    [".summary-grid:not(#analysisFocusGrid) > .summary-chip:nth-of-type(2) .summary-chip-label", "Detected grade range", { de: "Erkannter Schulstufenbereich", sk: "Identifikovaný rozsah ročníkov", es: "Intervalo de cursos detectado", cs: "Zjištěný rozsah ročníků", pl: "Wykryty zakres klas", pt: "Intervalo de anos detetado", it: "Intervallo di classi rilevato" }],
+    [".summary-grid:not(#analysisFocusGrid) > .summary-chip:nth-of-type(3) .summary-chip-label", "Detected age range", { de: "Erkannter Altersbereich", sk: "Identifikovaný vekový rozsah", es: "Intervalo de edad detectado", cs: "Zjištěný věkový rozsah", pl: "Wykryty zakres wieku", pt: "Intervalo de idades detetado", it: "Intervallo di età rilevato" }],
     [".ct-analysis-panel h2", "Computational Thinking", { de: "Computational Thinking", sk: "Výpočtové myslenie", es: "Pensamiento computacional", cs: "K informatickému myšlení", pl: "Myślenie komputacyjne", pt: "Pensamento computacional", it: "Pensiero computazionale" }],
     [".ct-analysis-intro", "Evidence-based feedback on computational thinking practices performed by learners in the lesson plan.", { de: "Evidenzbasiertes Feedback zu Computational-Thinking-Praktiken, die Lernende im Lesson Plan ausführen.", sk: "Spätná väzba založená na dôkazoch o postupoch výpočtového myslenia, ktoré žiaci vykonávajú v pláne vyučovania.", es: "Comentarios basados en evidencias sobre prácticas de pensamiento computacional realizadas por el alumnado.", cs: "Zpětná vazba založená na důkazech o postupech informatického myšlení, které žáci v plánu lekce provádějí.", pl: "Informacja zwrotna oparta na dowodach dotycząca praktyk myślenia komputacyjnego wykonywanych przez uczniów.", pt: "Feedback baseado em evidências sobre práticas de pensamento computacional realizadas pelos alunos.", it: "Feedback basato su evidenze sulle pratiche di pensiero computazionale svolte dagli studenti." }],
     [".analysis-upload-title", "Upload additional documents (optional)", { de: "Zusätzliche Dokumente hochladen (optional)", sk: "Nahrať ďalšie dokumenty (voliteľné)", es: "Subir documentos adicionales (opcional)", cs: "Nahrát další dokumenty (volitelné)", pl: "Prześlij dodatkowe dokumenty (opcjonalnie)", pt: "Carregar documentos adicionais (opcional)", it: "Carica documenti aggiuntivi (opzionale)" }],
     [".analysis-upload-box > p:nth-of-type(2)", "Drag & drop your file here or click to browse", { de: "Datei hierher ziehen oder zum Auswählen klicken", sk: "Presuňte súbor sem alebo kliknite na výber", es: "Arrastra el archivo aquí o haz clic para buscarlo", cs: "Přetáhněte soubor sem nebo klikněte pro výběr", pl: "Przeciągnij plik tutaj lub kliknij, aby go wybrać", pt: "Arraste o ficheiro para aqui ou clique para procurar", it: "Trascina qui il file o fai clic per cercarlo" }],
     ["#citationModalTitle", "Citation preview", { de: "Zitatvorschau", sk: "Náhľad citácie", es: "Vista previa de la cita", cs: "Náhled citace", pl: "Podgląd cytatu", pt: "Pré-visualização da citação", it: "Anteprima della citazione" }],
-    ["#privacyModalTitle", "Personal data detected", { de: "Persönliche Daten erkannt", sk: "Zistené osobné údaje", es: "Datos personales detectados", cs: "Zjištěny osobní údaje", pl: "Wykryto dane osobowe", pt: "Dados pessoais detetados", it: "Dati personali rilevati" }],
+    ["#privacyModalTitle", "Possible identifying information", { de: "Mögliche identifizierende Angaben", sk: "Možné identifikačné údaje", es: "Posibles datos identificativos", cs: "Možné identifikační údaje", pl: "Możliwe dane identyfikujące", pt: "Possíveis dados identificativos", it: "Possibili dati identificativi" }],
+    [".privacy-modal-note", "Please review the possible identifying information below. Remove or anonymize real personal data before continuing. This is a precautionary warning, not a determination of a GDPR violation. You decide whether to go back or continue after reviewing the finding.", { de: "Bitte prüfe die möglichen identifizierenden Angaben. Entferne oder anonymisiere echte personenbezogene Daten vor dem Fortfahren. Dies ist ein vorsorglicher Warnhinweis, keine Feststellung eines DSGVO-Verstoßes. Nach der Prüfung entscheidest du, ob du zurückgehst oder fortfährst.", sk: "Skontrolujte možné identifikačné údaje. Pred pokračovaním odstráňte alebo anonymizujte skutočné osobné údaje. Ide o preventívne upozornenie, nie o konštatovanie porušenia GDPR. Po kontrole sa rozhodnite, či sa vrátite alebo budete pokračovať.", es: "Revisa los posibles datos identificativos. Elimina o anonimiza los datos personales reales antes de continuar. Es una advertencia preventiva, no una determinación de una infracción del RGPD. Tras revisarlos, decides si volver o continuar.", cs: "Zkontrolujte možné identifikační údaje. Před pokračováním odstraňte nebo anonymizujte skutečné osobní údaje. Jde o preventivní upozornění, nikoli o konstatování porušení GDPR. Po kontrole se rozhodněte, zda se vrátíte, nebo budete pokračovat.", pl: "Sprawdź możliwe dane identyfikujące. Przed kontynuowaniem usuń lub zanonimizuj rzeczywiste dane osobowe. To ostrzeżenie zapobiegawcze, a nie stwierdzenie naruszenia RODO. Po sprawdzeniu zdecyduj, czy wrócić, czy kontynuować.", pt: "Reveja os possíveis dados identificativos. Remova ou anonimize os dados pessoais reais antes de continuar. Este é um aviso preventivo, não uma determinação de violação do RGPD. Após a revisão, decida se pretende voltar ou continuar.", it: "Controlla i possibili dati identificativi. Rimuovi o anonimizza i dati personali reali prima di continuare. Si tratta di un avviso precauzionale, non dell'accertamento di una violazione del GDPR. Dopo il controllo, decidi se tornare indietro o continuare." }],
+    ["#documentTypeModalTitle", "Not a lesson plan", { de: "Keine Unterrichtsvorbereitung", sk: "Nie je to plán vyučovania", es: "No es un plan de clase", cs: "Nejde o plán lekce", pl: "To nie jest scenariusz lekcji", pt: "Não é um plano de aula", it: "Non è un piano di lezione" }],
+    ["#documentTypeModalNote", "This document may still be useful as supporting material. You can continue with the analysis or go back and upload a lesson plan.", { de: "Dieses Dokument kann als ergänzendes Material nützlich sein. Du kannst mit der Analyse fortfahren oder zurückgehen und eine Unterrichtsvorbereitung hochladen.", sk: "Tento dokument môže byť užitočný ako doplnkový materiál. Môžete pokračovať v analýze alebo sa vrátiť a nahrať plán vyučovania.", es: "Este documento puede ser útil como material de apoyo. Puedes continuar con el análisis o volver y subir un plan de clase.", cs: "Tento dokument může být užitečný jako doplňkový materiál. Můžete pokračovat v analýze nebo se vrátit a nahrát plán lekce.", pl: "Ten dokument może być przydatny jako materiał pomocniczy. Możesz kontynuować analizę lub wrócić i przesłać scenariusz lekcji.", pt: "Este documento pode ser útil como material de apoio. Pode continuar com a análise ou voltar e carregar um plano de aula.", it: "Questo documento può essere utile come materiale di supporto. Puoi continuare con l'analisi oppure tornare indietro e caricare un piano di lezione." }],
+    ["#documentTypeUpload", "Go back and upload a lesson plan", { de: "Zurück und Unterrichtsvorbereitung hochladen", sk: "Späť a nahrať plán vyučovania", es: "Volver y subir un plan de clase", cs: "Zpět a nahrát plán lekce", pl: "Wróć i prześlij scenariusz lekcji", pt: "Voltar e carregar um plano de aula", it: "Torna indietro e carica un piano di lezione" }],
+    ["#confirmDocumentType", "Continue with analysis", { de: "Mit der Analyse fortfahren", sk: "Pokračovať v analýze", es: "Continuar con el análisis", cs: "Pokračovat v analýze", pl: "Kontynuuj analizę", pt: "Continuar com a análise", it: "Continua con l'analisi" }],
     ["#closeCitationModal", "Close", { de: "Schließen", sk: "Zavrieť", es: "Cerrar", cs: "Zavřít", pl: "Zamknij", pt: "Fechar", it: "Chiudi" }],
-    ["#confirmPrivacyExamples", "Continue - examples only", { de: "Weiter - nur Beispiele", sk: "Pokračovať - iba príklady", es: "Continuar - solo ejemplos", cs: "Pokračovat - pouze příklady", pl: "Kontynuuj - tylko przykłady", pt: "Continuar - apenas exemplos", it: "Continua - solo esempi" }],
+    ["#confirmPrivacyExamples", "Continue after review", { de: "Nach Prüfung fortfahren", sk: "Pokračovať po kontrole", es: "Continuar tras la revisión", cs: "Pokračovat po kontrole", pl: "Kontynuuj po sprawdzeniu", pt: "Continuar após revisão", it: "Continua dopo il controllo" }],
     ["#downloadAnalysisButton .button-text", "Download analysis (DOCX)", { de: "Analyse herunterladen (DOCX)", sk: "Stiahnuť analýzu (DOCX)", es: "Descargar análisis (DOCX)", cs: "Stáhnout analýzu (DOCX)", pl: "Pobierz analizę (DOCX)", pt: "Descarregar análise (DOCX)", it: "Scarica analisi (DOCX)" }],
     [".refinement-hero h1", "Refinement dialogue", { de: "Überarbeitungsdialog", sk: "Dialóg úprav", es: "Diálogo de mejora", cs: "Dialog úprav", pl: "Dialog doskonalenia", pt: "Diálogo de aperfeiçoamento", it: "Dialogo di miglioramento" }],
     ["#refinementOverviewTitle", "Refinement overview", { de: "Überblick zur Überarbeitung", sk: "Prehľad úprav", es: "Resumen de mejoras", cs: "Přehled úprav", pl: "Przegląd doskonalenia", pt: "Visão geral do aperfeiçoamento", it: "Panoramica del miglioramento" }],
@@ -268,7 +476,7 @@
     ["#exportDraftButton .button-text", "Export draft", { de: "Entwurf exportieren", sk: "Exportovať návrh", es: "Exportar borrador", cs: "Exportovat návrh", pl: "Eksportuj wersję roboczą", pt: "Exportar rascunho", it: "Esporta bozza" }],
     ["#changeHistoryButton .button-text", "Show change history", { de: "Änderungsverlauf anzeigen", sk: "Zobraziť históriu zmien", es: "Mostrar historial de cambios", cs: "Zobrazit historii změn", pl: "Pokaż historię zmian", pt: "Mostrar histórico de alterações", it: "Mostra cronologia modifiche" }],
     [".refinement-actions .secondary-button", "Back", { de: "Zurück", sk: "Späť", es: "Atrás", cs: "Zpět", pl: "Wstecz", pt: "Voltar", it: "Indietro" }],
-    ["#continueButton .button-text", "Continue to download", { de: "Weiter zum Download", sk: "Pokračovať na stiahnutie", es: "Continuar a la descarga", cs: "Pokračovat ke stažení", pl: "Przejdź do pobierania", pt: "Continuar para descarregar", it: "Continua al download" }],
+    [".refinement-actions #continueButton .button-text", "Continue to download", { de: "Weiter zum Download", sk: "Pokračovať na stiahnutie", es: "Continuar a la descarga", cs: "Pokračovat ke stažení", pl: "Przejdź do pobierania", pt: "Continuar para descarregar", it: "Continua al download" }],
     ["#downloadDocxButton .button-text", "Download DOCX", { de: "DOCX herunterladen", sk: "Stiahnuť DOCX", es: "Descargar DOCX", cs: "Stáhnout DOCX", pl: "Pobierz DOCX", pt: "Descarregar DOCX", it: "Scarica DOCX" }],
     ["#downloadPdfButton .button-text", "Download PDF", { de: "PDF herunterladen", sk: "Stiahnuť PDF", es: "Descargar PDF", cs: "Stáhnout PDF", pl: "Pobierz PDF", pt: "Descarregar PDF", it: "Scarica PDF" }],
     [".download-stage-header h2", "Final lesson plan preview", { de: "Vorschau des finalen Lesson Plans", sk: "Náhľad finálneho plánu vyučovania", es: "Vista previa del plan de clase final", cs: "Náhled finálního plánu lekce", pl: "Podgląd końcowego planu lekcji", pt: "Pré-visualização do plano de aula final", it: "Anteprima del piano di lezione finale" }],
@@ -300,7 +508,7 @@
     [".info-note strong", "💡 What you need", { de: "💡 Was du brauchst", sk: "💡 Čo potrebujete", es: "💡 Lo que necesitas", cs: "💡 Co potřebujete", pl: "💡 Czego potrzebujesz", pt: "💡 O que precisa", it: "💡 Cosa serve" }],
     [".privacy-note strong", "🔒 Your data and API key", { de: "🔒 Deine Daten und der API-Key", sk: "🔒 Vaše údaje a API kľúč", es: "🔒 Tus datos y la clave API", cs: "🔒 Vaše data a API klíč", pl: "🔒 Twoje dane i klucz API", pt: "🔒 Os seus dados e a chave API", it: "🔒 I tuoi dati e la chiave API" }],
     [".project-info-title", "About STEaiM-CT", { de: "Über STEaiM-CT", sk: "O projekte STEaiM-CT", es: "Sobre STEaiM-CT", cs: "O projektu STEaiM-CT", pl: "O STEaiM-CT", pt: "Sobre o STEaiM-CT", it: "Informazioni su STEaiM-CT" }],
-    [".settings-card > .description", "This area shows local configuration status for the tutor. Secrets stay in a local key file and are never displayed or committed here.", { de: "Hier siehst du den Status der lokalen Tutor-Konfiguration. Geheimnisse bleiben in einer lokalen Schlüsseldatei und werden hier weder angezeigt noch eingecheckt.", sk: "Táto časť zobrazuje stav miestnej konfigurácie tutora. Tajomstvá zostávajú v miestnom súbore s kľúčom a tu sa nikdy nezobrazujú ani necommitujú.", es: "Aquí se muestra el estado de la configuración local del tutor. Los secretos permanecen en un archivo de claves local y nunca se muestran ni se incluyen aquí.", cs: "Tato část zobrazuje stav místní konfigurace tutora. Tajné údaje zůstávají v místním souboru s klíčem a zde se nezobrazují ani necommitují.", pl: "Ta sekcja pokazuje stan lokalnej konfiguracji tutora. Sekrety pozostają w lokalnym pliku klucza i nie są tutaj wyświetlane ani commitowane.", pt: "Esta área mostra o estado da configuração local do tutor. Os segredos permanecem num ficheiro de chave local e nunca são apresentados nem incluídos aqui.", it: "Questa area mostra lo stato della configurazione locale del tutor. I segreti restano in un file chiave locale e non vengono mai mostrati o inclusi qui." }],
+    [".settings-card > .description", "This area shows local configuration status for the tutor. Your API key is stored in a local key file.", { de: "Hier siehst du den Status der lokalen Tutor-Konfiguration. Dein API-Schlüssel wird in einer lokalen Schlüsseldatei gespeichert.", sk: "Táto časť zobrazuje stav miestnej konfigurácie tutora. Váš API kľúč je uložený v miestnom súbore.", es: "Aquí se muestra el estado de la configuración local del tutor. Tu clave API se guarda en un archivo local.", cs: "Tato část zobrazuje stav místní konfigurace tutora. Váš API klíč je uložen v místním souboru.", pl: "Ta sekcja pokazuje stan lokalnej konfiguracji tutora. Klucz API jest zapisany w lokalnym pliku.", pt: "Esta área mostra o estado da configuração local do tutor. A sua chave API é guardada num ficheiro local.", it: "Questa area mostra lo stato della configurazione locale del tutor. La tua chiave API è salvata in un file locale." }],
     [".settings-panel:nth-of-type(1) h2", "Mistral API", { de: "Mistral-API", sk: "Mistral API", es: "API de Mistral", cs: "Mistral API", pl: "API Mistral", pt: "API Mistral", it: "API Mistral" }],
     [".settings-panel:nth-of-type(2) h2", "Curricula", { de: "Lehrpläne", sk: "Učebné osnovy", es: "Currículos", cs: "Učební plány", pl: "Programy nauczania", pt: "Currículos", it: "Curricoli" }],
     [".settings-panel:nth-of-type(3) h2", "Local logs", { de: "Lokale Logs", sk: "Miestne logy", es: "Registros locales", cs: "Místní protokoly", pl: "Lokalne logi", pt: "Registos locais", it: "Log locali" }],
@@ -309,7 +517,7 @@
     [".settings-form h2", "Mistral / AI connection", { de: "Mistral-/KI-Verbindung", sk: "Pripojenie Mistral / AI", es: "Conexión Mistral / IA", cs: "Připojení Mistral / AI", pl: "Połączenie Mistral / AI", pt: "Ligação Mistral / IA", it: "Connessione Mistral / IA" }],
     [".settings-save-button .button-text", "Save settings", { de: "Einstellungen speichern", sk: "Uložiť nastavenia", es: "Guardar configuración", cs: "Uložit nastavení", pl: "Zapisz ustawienia", pt: "Guardar definições", it: "Salva impostazioni" }],
     [".settings-actions .button-text", "Back to start", { de: "Zurück zum Start", sk: "Späť na začiatok", es: "Volver al inicio", cs: "Zpět na začátek", pl: "Wróć do początku", pt: "Voltar ao início", it: "Torna all'inizio" }],
-    [".settings-eyebrow", "Local administration", { de: "Lokale Verwaltung", sk: "Lokálna správa", es: "Administración local", cs: "Místní správa", pl: "Administracja lokalna", pt: "Administração local", it: "Amministrazione locale" }],
+    [".settings-card .settings-eyebrow", "Local administration", { de: "Lokale Verwaltung", sk: "Lokálna správa", es: "Administración local", cs: "Místní správa", pl: "Administracja lokalna", pt: "Administração local", it: "Amministrazione locale" }],
     [".settings-card h1", "Admin settings", { de: "Admin-Einstellungen", sk: "Nastavenia správcu", es: "Configuración de administración", cs: "Nastavení správce", pl: "Ustawienia administratora", pt: "Definições de administração", it: "Impostazioni amministratore" }]
   ];
 
@@ -318,26 +526,77 @@
   }
 
   function translate(entry, language) {
-    return entry[2][language] || entry[1];
+    return (language === "de" && germanMessages[entry[1]]) || entry[2][language] || entry[1];
+  }
+
+  var originalTextNodes = new WeakMap();
+  var originalAttributes = new WeakMap();
+  var originalTitle = document.title;
+  function hasTranslation(key) {
+    return Object.prototype.hasOwnProperty.call(messageTranslations, key) || translations.some(function (entry) {
+      return entry[1] === key;
+    });
+  }
+
+  function translateTextNodes() {
+    if (!document.body) {
+      return;
+    }
+    var walker = document.createTreeWalker(document.body, window.NodeFilter.SHOW_TEXT);
+    var node;
+    while ((node = walker.nextNode())) {
+      // Source quotations, code, and user input must keep their original wording.
+      if (node.parentElement.closest("script, style, code, pre, textarea, #citationModalBody, #privacyModalBody, #documentTypeModalBody, .point-discussion-message, .chat-bubble")) {
+        continue;
+      }
+      var original = originalTextNodes.get(node);
+      if (!original) {
+        var key = node.nodeValue.trim().replace(/\s+/g, " ");
+        if (!key || !hasTranslation(key)) {
+          continue;
+        }
+        original = { key: key, before: node.nodeValue.match(/^\s*/)[0], after: node.nodeValue.match(/\s*$/)[0] };
+        originalTextNodes.set(node, original);
+      }
+      node.nodeValue = original.before + window.tutorTranslate(original.key, original.key) + original.after;
+    }
+    document.querySelectorAll("[placeholder], [title], [aria-label], img[alt]").forEach(function (element) {
+      var values = originalAttributes.get(element) || {};
+      ["placeholder", "title", "aria-label", "alt"].forEach(function (attribute) {
+        var key = values[attribute] || element.getAttribute(attribute);
+        if (key && hasTranslation(key)) {
+          values[attribute] = key;
+          element.setAttribute(attribute, window.tutorTranslate(key, key));
+        }
+      });
+      originalAttributes.set(element, values);
+    });
   }
 
   function applyTranslations() {
     var language = currentLanguage();
     document.documentElement.lang = language;
+    if (originalTitle) {
+      document.title = window.tutorTranslate(originalTitle, originalTitle);
+    }
     translations.forEach(function (entry) {
-      var element = document.querySelector(entry[0]);
-      if (!element) {
-        return;
-      }
-      var text = translate(entry, language);
-      if (element.tagName === "INPUT" || element.tagName === "TEXTAREA") {
-        if (element.getAttribute("placeholder")) {
-          element.setAttribute("placeholder", text);
+      document.querySelectorAll(entry[0]).forEach(function (element) {
+        var text = translate(entry, language);
+        if (element.tagName === "INPUT" || element.tagName === "TEXTAREA") {
+          if (element.getAttribute("placeholder")) {
+            element.setAttribute("placeholder", text);
+          }
+        } else {
+          var current = element.textContent.trim().replace(/\s+/g, " ");
+          var knownLabels = [entry[1], germanMessages[entry[1]]].concat(Object.values(entry[2]));
+          if (knownLabels.indexOf(current) === -1) {
+            return;
+          }
+          element.textContent = text;
         }
-      } else {
-        element.textContent = text;
-      }
+      });
     });
+    translateTextNodes();
     var countrySelect = document.getElementById("country");
     if (countrySelect && countrySelect.options.length) {
       var labels = { en: "Select country", de: "Land auswählen", sk: "Vyberte krajinu", es: "Selecciona un país", cs: "Vyberte zemi", pl: "Wybierz kraj", pt: "Selecione o país", it: "Seleziona il paese" };
@@ -345,17 +604,22 @@
     }
   }
 
-  window.tutorTranslate = function (key, fallback) {
+  window.tutorTranslate = function (key, fallback, values) {
     var language = currentLanguage();
+    var result = fallback || key;
     if (messageTranslations[key]) {
-      return messageTranslations[key][language] || key;
-    }
-    for (var index = 0; index < translations.length; index += 1) {
-      if (translations[index][1] === key) {
-        return translate(translations[index], language);
+      result = messageTranslations[key][language] || key;
+    } else {
+      for (var index = 0; index < translations.length; index += 1) {
+        if (translations[index][1] === key) {
+          result = translate(translations[index], language);
+          break;
+        }
       }
     }
-    return fallback || key;
+    return String(result == null ? "" : result).replace(/\{(\w+)\}/g, function (match, name) {
+      return values && Object.prototype.hasOwnProperty.call(values, name) ? String(values[name]) : match;
+    });
   };
 
   document.addEventListener("DOMContentLoaded", applyTranslations);

@@ -1,8 +1,11 @@
 import json
 import re
+import ssl
 import traceback
 import urllib.error
 import urllib.request
+
+import certifi
 
 import config
 from logging_utils import log_message, log_mistral_prompt
@@ -339,6 +342,13 @@ def build_mistral_request_body(system_prompt, user_prompt, temperature=0.2):
     }
 
 
+def create_mistral_ssl_context():
+    # Keep system/custom trust and add public roots for Python installs without a CA bundle.
+    context = ssl.create_default_context()
+    context.load_verify_locations(cafile=certifi.where())
+    return context
+
+
 def post_mistral_chat_completion(request_body, timeout):
     request = urllib.request.Request(
         config.MISTRAL_API_URL,
@@ -349,7 +359,7 @@ def post_mistral_chat_completion(request_body, timeout):
         },
         method="POST",
     )
-    with urllib.request.urlopen(request, timeout=timeout) as response:
+    with urllib.request.urlopen(request, timeout=timeout, context=create_mistral_ssl_context()) as response:
         return json.loads(response.read().decode("utf-8"))
 
 
@@ -643,7 +653,7 @@ def call_mistral_hello():
     )
 
     try:
-        with urllib.request.urlopen(request, timeout=config.MISTRAL_TEST_TIMEOUT) as response:
+        with urllib.request.urlopen(request, timeout=config.MISTRAL_TEST_TIMEOUT, context=create_mistral_ssl_context()) as response:
             response_data = json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as error:
         detail = error.read().decode("utf-8", errors="ignore")

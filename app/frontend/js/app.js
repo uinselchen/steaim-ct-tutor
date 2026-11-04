@@ -1,4 +1,7 @@
 document.addEventListener("DOMContentLoaded", function () {
+  function tr(text, values) {
+    return window.tutorTranslate ? window.tutorTranslate(text, text, values) : text;
+  }
   // Each tutor restart begins in English; the selection can still be changed for this run.
   window.localStorage.setItem("preferredLanguage", "English");
   window.localStorage.setItem("preferredLanguageCountry", "");
@@ -23,6 +26,7 @@ document.addEventListener("DOMContentLoaded", function () {
   var languageCountrySelect = document.getElementById("languageCountrySelect");
   var apiKeyConfigured = null;
   var setupReady = null;
+  var latestSetupStatus;
 
   var countryLanguages = {
     Austria: "German",
@@ -126,12 +130,13 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   function showSetupRequired(status) {
+    latestSetupStatus = status;
     if (!status) {
       if (apiKeyModalTitle) {
-        apiKeyModalTitle.textContent = "Setup status unavailable";
+        apiKeyModalTitle.textContent = tr("Setup status unavailable");
       }
       if (apiKeyModalMessage) {
-        apiKeyModalMessage.textContent = "The tutor could not verify its setup. Open Admin settings for the detailed system check.";
+        apiKeyModalMessage.textContent = tr("The tutor could not verify its setup. Open Admin settings for the detailed system check.");
       }
       setApiKeyModalOpen(true);
       return;
@@ -139,24 +144,35 @@ document.addEventListener("DOMContentLoaded", function () {
     var runtime = status && status.runtime ? status.runtime : {};
     var missing = [];
     if (!apiKeyConfigured) {
-      missing.push("the Mistral API key");
+      missing.push(tr("the Mistral API key"));
     }
     if (runtime.exportDependencies === false) {
-      missing.push("DOCX/PDF export packages");
+      missing.push(tr("DOCX/PDF export packages"));
     }
     if (runtime.requiredFolders === false) {
-      missing.push("required local folders");
+      missing.push(tr("required local folders"));
     }
     if (apiKeyModalTitle) {
-      apiKeyModalTitle.textContent = missing.length ? "Setup required" : "Setup status unavailable";
+      apiKeyModalTitle.textContent = tr(missing.length ? "Setup required" : "Setup status unavailable");
     }
     if (apiKeyModalMessage) {
       apiKeyModalMessage.textContent = missing.length
-        ? "This computer is missing " + missing.join(" and ") + ". Open Admin settings to see the detailed system check and next steps."
-        : "The tutor could not verify its setup. Open Admin settings for the detailed system check.";
+        ? tr("This computer is missing {items}. Open Admin settings to see the detailed system check and next steps.", {items: missing.join(tr(" and "))})
+        : tr("The tutor could not verify its setup. Open Admin settings for the detailed system check.");
     }
     setApiKeyModalOpen(true);
   }
+
+  window.addEventListener("languagechange", function () {
+    if (languageCountrySelect) {
+      Array.from(languageCountrySelect.options).forEach(function (option) {
+        option.textContent = option.value ? tr(option.value) + " (" + tr(languageForCountry(option.value)) + ")" : tr("English (default)");
+      });
+    }
+    if (latestSetupStatus !== undefined && (!apiKeyConfigured || !setupReady)) {
+      showSetupRequired(latestSetupStatus);
+    }
+  });
 
   if (startButton) {
     startButton.addEventListener("click", function () {
