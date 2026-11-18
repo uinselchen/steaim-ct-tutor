@@ -1,0 +1,6 @@
+# Keep Windows batch labels readable in checkouts and GitHub ZIP downloads.
+*.bat -text
+*.cmd -text
+
+*.sh text eol=lf
+*.command text eol=lf
