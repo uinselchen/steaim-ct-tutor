@@ -42,9 +42,7 @@ if not config.MISTRAL_API_KEY:
         f"the local key file is {config.MISTRAL_API_KEY_FILE}."
     )
 
-#TODO: Shouldn't we only use partner countries as default?
 if not os.path.exists(CONFIG_FILE):
-    # TODO: Yes, use only the project's partner countries. Please ask questions in the chat instead of using TODO comments as messages.
     default_config = {
         "countries": [
             "Austria",
