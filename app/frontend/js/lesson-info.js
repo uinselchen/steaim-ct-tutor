@@ -34,10 +34,13 @@ document.addEventListener("DOMContentLoaded", function () {
       continueButton.disabled = true;
       continueButton.classList.add("is-analyzing");
       continueButton.setAttribute("aria-busy", "true");
-      continueButton.innerHTML = "Analyzing<span class=\"loading-dots\" aria-hidden=\"true\"><span></span><span></span><span></span></span>";
+      continueButton.textContent = tr("Analyzing");
+      continueButton.insertAdjacentHTML("beforeend", "<span class=\"loading-dots\" aria-hidden=\"true\"><span></span><span></span><span></span></span>");
       if (analysisHello) {
         analysisHello.classList.add("is-loading");
-        analysisHello.innerHTML = "<span class=\"analysis-spinner\" aria-hidden=\"true\"></span><span class=\"analysis-status-text\">checking</span><span class=\"sr-only\">Checking Mistral connection</span>";
+        analysisHello.innerHTML = "<span class=\"analysis-spinner\" aria-hidden=\"true\"></span><span class=\"analysis-status-text\"></span><span class=\"sr-only\"></span>";
+        analysisHello.querySelector(".analysis-status-text").textContent = tr("checking");
+        analysisHello.querySelector(".sr-only").textContent = tr("Checking Mistral connection");
       }
     } else {
       continueButton.disabled = false;
@@ -154,9 +157,9 @@ document.addEventListener("DOMContentLoaded", function () {
     var sanitized = normalizeNumericText(input.value);
     if (input.value !== sanitized) {
       if (sanitized) {
-        window.alert("Only numeric characters are allowed. Non-numeric text was removed.");
+        window.alert(tr("Only numeric characters are allowed. Non-numeric text was removed."));
       } else {
-        window.alert("Only numeric characters are allowed. Please enter digits only.");
+        window.alert(tr("Only numeric characters are allowed. Please enter digits only."));
       }
       input.value = sanitized;
     }
@@ -169,7 +172,7 @@ document.addEventListener("DOMContentLoaded", function () {
     } else if (fieldName === "age") {
       message = "Please enter age values as numbers, for example '11'.";
     }
-    window.alert(message);
+    window.alert(tr(message));
   }
 
   function populateSelect(options) {
@@ -481,7 +484,9 @@ document.addEventListener("DOMContentLoaded", function () {
           }
           if (analysisHello) {
             analysisHello.classList.add("is-loading");
-            analysisHello.innerHTML = "<span class=\"analysis-spinner\" aria-hidden=\"true\"></span><span class=\"analysis-status-text\">" + helloValue + "</span><span class=\"sr-only\">Analyzing lesson plan</span>";
+            analysisHello.innerHTML = "<span class=\"analysis-spinner\" aria-hidden=\"true\"></span><span class=\"analysis-status-text\"></span><span class=\"sr-only\"></span>";
+            analysisHello.querySelector(".analysis-status-text").textContent = tr("Analyzing");
+            analysisHello.querySelector(".sr-only").textContent = tr("Analyzing lesson plan");
           }
           sendClientLog("Mistral hello returned: " + helloValue);
           return fetch("/analyze", {
@@ -502,7 +507,7 @@ document.addEventListener("DOMContentLoaded", function () {
               console.error("Analysis response error:", errorData || text);
               sendClientLog("Analysis failed: " + ((errorData && errorData.error) ? errorData.error : "unknown error"));
               if (errorData && errorData.error) {
-                setErrorDetail(errorData.detail ? "Details:\n" + errorData.detail : "");
+                setErrorDetail(errorData.detail ? tr("Details:") + "\n" + errorData.detail : "");
               } else {
                 setErrorDetail(text ? "Raw response:\n" + text : "Raw response: <empty>");
               }
@@ -548,12 +553,12 @@ document.addEventListener("DOMContentLoaded", function () {
           sendClientLog("Analysis request failed: " + (error && error.message ? error.message : "unknown"));
           if (analysisHello && analysisHello.classList.contains("is-loading")) {
             analysisHello.classList.remove("is-loading");
-            analysisHello.textContent = "error";
+            analysisHello.textContent = tr("error");
           } else if (analysisHello && !analysisHello.textContent) {
-            analysisHello.textContent = "error";
+            analysisHello.textContent = tr("error");
           }
           if (error && error.raw) {
-            setErrorDetail("Raw response:\n" + error.raw);
+            setErrorDetail(tr("Raw response:") + "\n" + error.raw);
           }
           setError("fileError", error.message || "The analysis failed. Please try again.");
         })

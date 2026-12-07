@@ -2,12 +2,13 @@ import contextlib
 import io
 import os
 import shutil
+import ssl
 import sys
 import tempfile
 import unittest
 import zipfile
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -199,6 +200,54 @@ class Step2ServiceTests(unittest.TestCase):
 
 
 class MistralServiceTests(unittest.TestCase):
+    def test_tls_context_keeps_default_trust_and_adds_ca_bundle(self):
+        context = MagicMock()
+        with patch.object(mistral_service.ssl, "create_default_context", return_value=context) as defaults:
+            with patch.object(mistral_service.certifi, "where", return_value="trusted-ca.pem"):
+                self.assertIs(mistral_service.create_mistral_ssl_context(), context)
+        defaults.assert_called_once_with()
+        context.load_verify_locations.assert_called_once_with(cafile="trusted-ca.pem")
+
+    def test_mistral_requests_use_verified_tls_for_analysis_and_startup_test(self):
+        context = ssl.create_default_context()
+        response = MagicMock()
+        response.__enter__.return_value.read.return_value = b'{"choices":[{"message":{"content":"hello"}}]}'
+        with patch.object(config, "MISTRAL_API_KEY", "test-key"):
+            with patch.object(mistral_service, "create_mistral_ssl_context", return_value=context):
+                with patch.object(mistral_service.urllib.request, "urlopen", return_value=response) as request:
+                    mistral_service.post_mistral_chat_completion({}, 12)
+                    self.assertEqual(mistral_service.call_mistral_hello()["hello"], "hello")
+        self.assertEqual(request.call_count, 2)
+        for call in request.call_args_list:
+            self.assertIs(call.kwargs["context"], context)
+        self.assertEqual(context.verify_mode, ssl.CERT_REQUIRED)
+        self.assertTrue(context.check_hostname)
+
+    def test_tls_bundle_supplies_roots_when_python_default_store_is_empty(self):
+        empty_context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        # Some managed runtimes preload an organization CA even in a fresh context.
+        initial_roots = empty_context.cert_store_stats()["x509_ca"]
+        with patch.object(mistral_service.ssl, "create_default_context", return_value=empty_context):
+            context = mistral_service.create_mistral_ssl_context()
+        self.assertGreater(context.cert_store_stats()["x509_ca"], initial_roots)
+        self.assertEqual(context.verify_mode, ssl.CERT_REQUIRED)
+        self.assertTrue(context.check_hostname)
+
+    def test_privacy_prompt_excludes_role_labels_and_requires_consistent_evidence(self):
+        prompt = (SERVER_ROOT / "prompts" / "analysis_system_prompt.txt").read_text(encoding="utf-8")
+        self.assertIn("Schüler:innen", prompt)
+        self.assertIn("Gender-inclusive punctuation does not make a role label a name", prompt)
+        self.assertIn("Never set it to true when the note says no personal data was found", prompt)
+        self.assertIn("A genuine identifiable detail elsewhere", prompt)
+
+    def test_unidentified_ct_requires_contextual_suggestions(self):
+        prompt = (SERVER_ROOT / "prompts" / "analysis_system_prompt.txt").read_text(encoding="utf-8")
+        self.assertNotIn("refinement must be empty", prompt)
+        self.assertIn("For every Not identified entry, refinement is required", prompt)
+        self.assertIn("proposed addition, not evidence", prompt)
+        self.assertIn("selected subject, country/curriculum context, and grade/age", prompt)
+        self.assertIn("If no goal-aligned addition is appropriate", prompt)
+
     def test_analysis_prompt_contains_computational_thinking_contract(self):
         prompt = (SERVER_ROOT / "prompts" / "analysis_system_prompt.txt").read_text(encoding="utf-8")
 
@@ -267,6 +316,7 @@ class MistralServiceTests(unittest.TestCase):
                 "status": "Not identified",
                 "activity": "",
                 "evidence": "No learner data representation is described.",
+                "refinement": "Proposed addition: learners record recipe comparisons in a table.",
             },
             {"practice": "Unknown practice", "status": "Present"},
         ]
@@ -290,6 +340,8 @@ class MistralServiceTests(unittest.TestCase):
         self.assertEqual(result[3]["evidence"], "Learners write and compare step sequences.")
         self.assertEqual(result[1]["status"], "Not identified")
         self.assertEqual(result[2]["activity"], "")
+        self.assertEqual(result[5]["status"], "Not identified")
+        self.assertIn("Proposed addition", result[5]["refinement"])
 
     def test_normalize_computational_thinking_defaults_malformed_values(self):
         result = mistral_service.normalize_computational_thinking(
@@ -519,7 +571,12 @@ class ExportServiceTests(unittest.TestCase):
                         "relevance": "The reasoning structure recurs.",
                         "evidence": ["Activity 2 evidence"],
                     }],
-                    "computational_thinking": [],
+                    "computational_thinking": [{
+                        "practice": "Data / representation",
+                        "status": "Not identified",
+                        "evidence": "No learner table is described.",
+                        "refinement": "Proposed addition: learners record recipe comparisons in a table.",
+                    }],
                     "categories": [],
                 },
                 {"filename": "lesson.docx", "country": "Austria", "subjects": ["Chemistry"], "gradeFrom": "2", "ageFrom": "7"},
@@ -534,6 +591,8 @@ class ExportServiceTests(unittest.TestCase):
             self.assertIn("Learners make and compare dough recipes", xml)
             self.assertIn("Curriculum alignment", xml)
             self.assertIn("Repeated compare-evaluate cycle", xml)
+            self.assertIn("No learner table is described.", xml)
+            self.assertIn("Proposed addition: learners record recipe comparisons in a table.", xml)
             self.assertIn("Discussion outcomes", xml)
             self.assertIn("Nothing was discussed.", xml)
         finally:

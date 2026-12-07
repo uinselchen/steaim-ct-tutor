@@ -1,6 +1,6 @@
 document.addEventListener("DOMContentLoaded", function () {
-  function tr(text) {
-    return window.tutorTranslate ? window.tutorTranslate(text, text) : text;
+  function tr(text, values) {
+    return window.tutorTranslate ? window.tutorTranslate(text, text, values) : text;
   }
 
   function setText(id, text, state) {
@@ -8,7 +8,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (!element) {
       return;
     }
-    element.textContent = text;
+    element.textContent = tr(text);
     element.classList.remove("status-ok", "status-warning");
     if (state) {
       element.classList.add(state);
@@ -37,7 +37,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     prompts.forEach(function (prompt) {
       var item = document.createElement("li");
-      var state = prompt.exists ? "available" : "missing";
+      var state = tr(prompt.exists ? "available" : "missing");
       item.textContent = (prompt.relativePath || prompt.name || "unknown") + " (" + state + ")";
       item.className = prompt.exists ? "status-ok" : "status-warning";
       list.appendChild(item);
@@ -56,7 +56,7 @@ document.addEventListener("DOMContentLoaded", function () {
       { ok: !!mistral.configured, label: mistral.configured ? tr("Mistral API key configured") : tr("Mistral API key missing") },
       { ok: runtime.exportDependencies !== false, label: runtime.exportDependencies !== false ? tr("DOCX/PDF export packages available") : tr("Missing export packages: ") + (runtime.missingDependencies || []).join(", ") },
       { ok: runtime.requiredFolders !== false, label: runtime.requiredFolders !== false ? tr("Local tutor folders ready") : tr("Missing folders: ") + (runtime.missingFolders || []).join(", ") },
-      { ok: !!runtime.python, label: runtime.python ? "Python " + runtime.python + " detected" : tr("Python runtime unavailable") }
+      { ok: !!runtime.python, label: runtime.python ? tr("Python {version} detected", {version: runtime.python}) : tr("Python runtime unavailable") }
     ];
     list.innerHTML = "";
     checks.forEach(function (check) {
@@ -82,18 +82,18 @@ document.addEventListener("DOMContentLoaded", function () {
     setText(
       "mistralStatus",
       mistral.configured
-        ? "Configured. Model: " + (mistral.model || "default") + ". API URL: " + (mistral.apiUrl || "not set")
-        : "No API key configured. Enter it below; it will be stored locally in " + (mistral.apiKeyFile || "app/server/mistral_api_key.txt") + ".",
+        ? tr("Configured. Model: {model}. API URL: {url}", {model: mistral.model || tr("default"), url: mistral.apiUrl || tr("not set")})
+        : tr("No API key configured. Enter it below; it will be stored locally in {path}.", {path: mistral.apiKeyFile || "app/server/mistral_api_key.txt"}),
       mistral.configured ? "status-ok" : "status-warning"
     );
     setText(
       "curriculaStatus",
-      paths.curriculaRoot ? "Using local folder: " + paths.curriculaRoot : "Curricula folder not found.",
+      paths.curriculaRoot ? tr("Using local folder: {path}", {path: paths.curriculaRoot}) : tr("Curricula folder not found."),
       paths.curriculaRoot ? "status-ok" : "status-warning"
     );
     setText(
       "logsStatus",
-      paths.outputRoot ? "Logs and exports are stored in: " + paths.outputRoot : "Output folder not found.",
+      paths.outputRoot ? tr("Logs and exports are stored in: {path}", {path: paths.outputRoot}) : tr("Output folder not found."),
       paths.outputRoot ? "status-ok" : "status-warning"
     );
 
@@ -148,7 +148,7 @@ document.addEventListener("DOMContentLoaded", function () {
         var keyFile = data.status && data.status.mistral && data.status.mistral.apiKeyFile
           ? data.status.mistral.apiKeyFile
           : "app/server/mistral_api_key.txt";
-        setText("settingsSaveStatus", "The API Key is now stored locally under " + keyFile + ".", "status-ok");
+        setText("settingsSaveStatus", tr("The API Key is now stored locally under {path}.", {path: keyFile}), "status-ok");
         if (data.status) {
           applyStatus(data.status);
         } else {

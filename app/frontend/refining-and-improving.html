@@ -178,6 +178,7 @@
     </div>
   </div>
 
+  <script src="js/i18n.js"></script>
   <script>
     function safeParse(raw, fallback) {
       try {
@@ -213,8 +214,8 @@
       return fromValue + " to " + toValue;
     }
 
-    function uiText(text) {
-      return window.tutorTranslate ? window.tutorTranslate(text, text) : text;
+    function uiText(text, values) {
+      return window.tutorTranslate ? window.tutorTranslate(text, text, values) : text;
     }
 
     function formatTextList(items) {
@@ -229,7 +230,7 @@
     function setText(id, value) {
       var element = document.getElementById(id);
       if (element) {
-        element.textContent = value || "";
+        element.textContent = uiText(value || "");
       }
     }
 
@@ -421,7 +422,7 @@
       var topic = state.activeNode || null;
       state.conversation.push({
         role: role,
-        text: text,
+        text: role === "tutor" ? uiText(text) : text,
         time: getTimeStamp(),
         extraClass: extraClass || "",
         topicId: topic ? topic.id : "general",
@@ -477,10 +478,10 @@
         var details = [];
         ["duration", "title", "description", "note"].forEach(function (key) {
           if (stringifyComparable(before[key]) !== stringifyComparable(after[key])) {
-            details.push(key + ": " + formatHistoryValue(before[key]) + " -> " + formatHistoryValue(after[key]));
+            details.push(uiText(key) + ": " + formatHistoryValue(before[key]) + " -> " + formatHistoryValue(after[key]));
           }
         });
-        return details.join("\n") || "Updated fields in the selected step.";
+        return details.join("\n") || uiText("Updated fields in the selected step.");
       }
       if (before !== undefined || after !== undefined) {
         if (before === undefined || before === null || before === "" || before === "n/a") {
@@ -491,21 +492,22 @@
         }
         return formatHistoryValue(before) + " -> " + formatHistoryValue(after);
       }
-      return change.reason || "Updated based on our discussion.";
+      return change.reason || uiText("Updated based on our discussion.");
     }
 
     function formatHistoryTitle(change) {
-      return String(change.title || change.kind || "Change")
-        .replace(/\s+(?:duration|content|note) updated$/i, " updated");
+      var title = String(change.title || change.kind || "Change");
+      var base = title.replace(/\s+(?:(?:duration|content|note) )?updated$/i, "");
+      return base !== title ? uiText("{title} updated", {title: uiText(base)}) : uiText(title);
     }
 
     function formatHistoryLocation(change) {
       if (change.location) {
-        return String(change.location);
+        return String(change.location).split(" > ").map(function (part) { return uiText(part); }).join(" > ");
       }
       var section = String(change.section || "lesson plan").replace(/_/g, " ");
       var title = String(change.title || "").replace(/\s+(?:duration|content|note) updated$/i, "");
-      return title ? "Lesson plan > " + section + " > " + title.replace(/ updated$/i, "") : "Lesson plan > " + section;
+      return uiText("Lesson Plan") + " > " + uiText(section) + (title ? " > " + uiText(title.replace(/ updated$/i, "")) : "");
     }
 
     function normalizeChangeSection(change) {
@@ -819,9 +821,9 @@
       return /^(keep as is(?:\s*&\s*continue)?|keep this detail(?:\s*&\s*continue)?|keep broad(?:\s*&\s*continue)?|skip(?: this point| for now)?)$/i.test(String(text || "").trim());
     }
 
-    function continueWithoutChangingTopic(replyText) {
+    function continueWithoutChangingTopic(replyText, displayText) {
       var input = document.getElementById("replyInput");
-      addConversation("teacher", replyText);
+      addConversation("teacher", displayText || replyText);
       if (input) {
         input.value = "";
       }
@@ -968,7 +970,7 @@
       if (existingGroup) {
         existingGroup.scrollIntoView({ behavior: "smooth", block: "start" });
       } else {
-        addConversation("tutor", "Let us look at " + (state.activeNode.pointTitle || state.activeNode.label) + ". " + state.activeNode.prompt);
+        addConversation("tutor", uiText("Let us look at {topic}.", {topic: state.activeNode.pointTitle || state.activeNode.label}) + " " + state.activeNode.prompt);
       }
     }
 
@@ -980,7 +982,7 @@
       var latestChange = (ensureDraft().changes || []).slice(-1)[0] || null;
       var progress = total ? Math.round((completed / total) * 100) : 0;
 
-      setText("overviewProgress", total ? completed + " " + uiText("of") + " " + total + " " + uiText("topics") : uiText("Preparing topics"));
+      setText("overviewProgress", total ? completed + " " + uiText("of") + " " + total + " " + uiText(total === 1 ? "topic" : "topics") : uiText("Preparing topics"));
       setText("overviewCurrentFocus", active ? (active.pointTitle || active.label) : uiText("All topics reviewed"));
       setText("overviewCurrentDetail", active ? uiText("Question") + " " + (state.currentNodeIndex + 1) + " " + uiText("of") + " " + total : uiText("The draft is ready for a final review."));
       setText("overviewNextFocus", upcoming.length ? (upcoming[0].pointTitle || upcoming[0].label) : uiText("Nothing queued"));
@@ -1051,8 +1053,8 @@
         button.disabled = !!state.isReplyBusy;
         button.addEventListener("click", function () {
           var input = document.getElementById("replyInput");
-          input.value = label;
-          submitReply(label, buildQuickReplyPrompt(label));
+          input.value = uiText(label);
+          submitReply(label, buildQuickReplyPrompt(label), uiText(label));
         });
         container.appendChild(button);
       });
@@ -1110,10 +1112,10 @@
       var metaRow = document.createElement("div");
       metaRow.className = "document-meta";
       [
-        "Subject(s): " + formatTextList(draft.meta.subjects),
-        "Grade range: " + draft.meta.gradeRange,
-        "Age range: " + draft.meta.ageRange,
-        "Country: " + draft.meta.country
+        uiText("Subject(s):") + " " + (draft.meta.subjects || []).map(function (subject) { return uiText(subject); }).join(", "),
+        uiText("Grade range:") + " " + draft.meta.gradeRange,
+        uiText("Age range:") + " " + draft.meta.ageRange,
+        uiText("Country:") + " " + uiText(draft.meta.country)
       ].forEach(function (item) {
         var span = document.createElement("span");
         span.className = "document-meta-item";
@@ -1124,7 +1126,7 @@
       if (changedSections.overview) {
         var overviewNote = document.createElement("p");
         overviewNote.className = "document-change-note";
-        overviewNote.textContent = "Overview changed based on our discussion.";
+        overviewNote.textContent = uiText("Overview changed based on our discussion.");
         header.appendChild(overviewNote);
       }
       container.appendChild(header);
@@ -1165,7 +1167,7 @@
         goalList.className = "preview-list" + (changedSections.goals ? " changed-list" : "");
         draft.goals.forEach(function (goal) {
           var li = document.createElement("li");
-          li.textContent = goal;
+          li.textContent = uiText(goal);
           goalList.appendChild(li);
         });
         sectionCard("Goals", changedSections.goals ? "Updated" : "Ready", "The teacher can read the current learning intention here.", [goalList]);
@@ -1174,7 +1176,7 @@
         skillList.className = "preview-list" + (changedSections.skills ? " changed-list" : "");
         draft.skills.forEach(function (skill) {
           var li = document.createElement("li");
-          li.textContent = skill;
+          li.textContent = uiText(skill);
           skillList.appendChild(li);
         });
         sectionCard("Skills", changedSections.skills ? "Updated" : "Ready", "Skills that support the lesson flow.", [skillList]);
@@ -1186,7 +1188,7 @@
           top.className = "preview-step-top";
           var left = document.createElement("div");
           var titleLine = document.createElement("strong");
-          titleLine.textContent = (index + 1) + ". " + step.title;
+          titleLine.textContent = (index + 1) + ". " + uiText(step.title);
           left.appendChild(titleLine);
           var duration = document.createElement("span");
           duration.className = "step-duration";
@@ -1200,7 +1202,7 @@
           top.appendChild(badge);
           stepCard.appendChild(top);
           var desc = document.createElement("p");
-          desc.textContent = step.description;
+          desc.textContent = uiText(step.description);
           stepCard.appendChild(desc);
           if (step.note) {
             var note = document.createElement("p");
@@ -1215,7 +1217,7 @@
         materialList.className = "preview-list" + (changedSections.materials ? " changed-list" : "");
         draft.materials.forEach(function (item) {
           var li = document.createElement("li");
-          li.textContent = item;
+          li.textContent = uiText(item);
           materialList.appendChild(li);
         });
         sectionCard("Materials", changedSections.materials ? "Updated" : "Ready", "Materials and resources for the lesson.", [materialList]);
@@ -1224,14 +1226,14 @@
         assessmentList.className = "preview-list" + (changedSections.assessment ? " changed-list" : "");
         draft.assessment.forEach(function (item) {
           var li = document.createElement("li");
-          li.textContent = item;
+          li.textContent = uiText(item);
           assessmentList.appendChild(li);
         });
         sectionCard("Assessment", changedSections.assessment ? "Updated" : "Ready", "How the lesson can be checked or reflected on.", [assessmentList]);
       } else if (state.section === "reflection") {
         var reflection = document.createElement("p");
         reflection.className = "preview-paragraph";
-        reflection.textContent = draft.reflection;
+        reflection.textContent = uiText(draft.reflection);
         sectionCard("Reflection", changedSections.reflection ? "Updated" : "Ready", "A closing prompt for the lesson.", [reflection]);
       }
     }
@@ -1254,12 +1256,12 @@
         }
       });
 
-      summary.textContent = changes.length ? (changes.length + " " + uiText("changes made")) : uiText("No changes made yet");
+      summary.textContent = changes.length ? uiText(changes.length === 1 ? "{count} change made" : "{count} changes made", {count: changes.length}) : uiText("No changes made yet");
       breakdown.textContent = [
-        counts.addition ? counts.addition + " addition" + (counts.addition === 1 ? "" : "s") : "",
-        counts["time adjustment"] ? counts["time adjustment"] + " time adjustment" + (counts["time adjustment"] === 1 ? "" : "s") : "",
-        counts["content update"] ? counts["content update"] + " content update" + (counts["content update"] === 1 ? "" : "s") : "",
-        counts.clarification ? counts.clarification + " clarification" + (counts.clarification === 1 ? "" : "s") : ""
+        counts.addition ? uiText(counts.addition === 1 ? "{count} addition" : "{count} additions", {count: counts.addition}) : "",
+        counts["time adjustment"] ? uiText(counts["time adjustment"] === 1 ? "{count} time adjustment" : "{count} time adjustments", {count: counts["time adjustment"]}) : "",
+        counts["content update"] ? uiText(counts["content update"] === 1 ? "{count} content update" : "{count} content updates", {count: counts["content update"]}) : "",
+        counts.clarification ? uiText(counts.clarification === 1 ? "{count} clarification" : "{count} clarifications", {count: counts.clarification}) : ""
       ].filter(Boolean).join("  ");
     }
 
@@ -1755,7 +1757,7 @@
       return true;
     }
 
-    function submitReply(replyText, payloadText) {
+    function submitReply(replyText, payloadText, displayText) {
       var input = document.getElementById("replyInput");
       if (state.isReplyBusy || (input && input.disabled)) {
         return;
@@ -1765,7 +1767,7 @@
         return;
       }
       if (state.activeNode && isKeepAsIsReply(text)) {
-        continueWithoutChangingTopic(text);
+        continueWithoutChangingTopic(text, displayText);
         return;
       }
       var messageForApi = buildScopedUserMessage(payloadText || text);
@@ -1773,7 +1775,7 @@
       var wasWordingRequest = isSuggestWordingRequest(messageForApi) || isSuggestWordingRequest(text) || isExplicitSectionUpdateRequest(messageForApi) || isExplicitSectionUpdateRequest(text);
       var draftBeforeRequest = clone(ensureDraft());
 
-      addConversation("teacher", text);
+      addConversation("teacher", displayText || text);
       input.value = "";
       state.awaitingFreeText = false;
       persistState();
@@ -1787,7 +1789,7 @@
             state.awaitingFreeText = true;
             persistState();
             renderQuickReplies(state.activeNode, ["Suggest wording again", "Write the reflection text", "Add a concrete sentence"]);
-            input.placeholder = "Type your answer or add more details...";
+            input.placeholder = uiText("Type your answer or add more details...");
             return;
           }
           if (nextDraft) {
@@ -1820,7 +1822,7 @@
               return;
             }
             if (state.activeNode && state.activeNode.id === "time_scope" && draftDurationTotal(nextDraft) < draftDurationTotal(draftBeforeRequest)) {
-              addConversation("tutor", "The proposed split would reduce the planned time from " + draftDurationTotal(draftBeforeRequest) + " minutes to " + draftDurationTotal(nextDraft) + " minutes. I kept the original total. Please choose a distribution that keeps at least " + draftDurationTotal(draftBeforeRequest) + " minutes.");
+              addConversation("tutor", uiText("The proposed split would reduce the planned time from {before} minutes to {after} minutes. I kept the original total. Please choose a distribution that keeps at least {before} minutes.", {before: draftDurationTotal(draftBeforeRequest), after: draftDurationTotal(nextDraft)}));
               state.awaitingFreeText = true;
               persistState();
               renderQuickReplies(state.activeNode, ["Keep the original total", "Add more time", "Suggest a split of at least the original total"]);
@@ -1888,10 +1890,10 @@
       var intro = state.currentNodeIndex === 0
         ? (selections.length
           ? uiText("You marked") + " " + node.pointTitle + " " + uiText("in Step 2, so let us start there.") + " " + node.prompt
-          : uiText("I will start with") + " " + node.label.toLowerCase() + ". " + node.prompt)
-        : uiText("Next, let us look at") + " " + node.label.toLowerCase() + ". " + node.prompt;
+          : uiText("I will start with {topic}.", {topic: node.label}) + " " + node.prompt)
+        : uiText("Next, let us look at {topic}.", {topic: node.label}) + " " + node.prompt;
       if (state.currentNodeIndex === 0 && meta && meta.specifics) {
-        intro += " You also added this note: " + meta.specifics + ".";
+        intro += " " + uiText("You also added this note:") + " " + meta.specifics + ".";
       }
       if (node.teacherComment) {
         intro += " Your note: " + node.teacherComment + ".";
@@ -1927,9 +1929,9 @@
         }
       }
 
-      var countryText = getCountryLabel();
-      var subjectsText = formatTextList(getSubjectLabels());
-      setText("refinementCalloutText", countryText + (subjectsText ? " - " + subjectsText : "") + ". We will refine the lesson step by step.");
+      var countryText = uiText(getCountryLabel());
+      var subjectsText = getSubjectLabels().map(function (subject) { return uiText(subject); }).join(", ");
+      setText("refinementCalloutText", uiText("{context}. We will refine the lesson step by step.", {context: countryText + (subjectsText ? " - " + subjectsText : "")}));
 
       state.nodes = buildConversationNodes();
       renderFocusStrip();
@@ -1942,11 +1944,11 @@
       } else if (state.currentNodeIndex >= state.nodes.length) {
         state.activeNode = null;
         renderQuickReplies(null);
-        document.getElementById("replyInput").placeholder = "Add more details if needed...";
+        document.getElementById("replyInput").placeholder = uiText("Add more details if needed...");
       } else {
         state.activeNode = state.nodes[state.currentNodeIndex];
         renderQuickReplies(state.activeNode);
-        document.getElementById("replyInput").placeholder = "Type your answer or add more details...";
+        document.getElementById("replyInput").placeholder = uiText("Type your answer or add more details...");
       }
       renderRefinementOverview();
 
@@ -1956,7 +1958,7 @@
       });
 
       document.getElementById("clearConversationButton").addEventListener("click", function () {
-        if (window.confirm("Clear the visible conversation and restart the refinement questions?")) {
+        if (window.confirm(uiText("Clear the visible conversation and restart the refinement questions?"))) {
           resetConversation();
         }
       });
@@ -1998,6 +2000,5 @@
 
     init();
   </script>
-  <script src="js/i18n.js"></script>
 </body>
 </html>

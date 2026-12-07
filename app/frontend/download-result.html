@@ -126,7 +126,12 @@
     </div>
   </div>
 
+  <script src="js/i18n.js"></script>
   <script>
+    function uiText(text, values) {
+      return window.tutorTranslate ? window.tutorTranslate(text, text, values) : text;
+    }
+
     function safeParse(raw, fallback) {
       try {
         return raw ? JSON.parse(raw) : fallback;
@@ -136,12 +141,12 @@
     }
 
     function formatTextList(items) {
-      return (items || []).join(", ");
+      return (items || []).map(function (item) { return uiText(item); }).join(", ");
     }
 
     function makeParagraph(text) {
       var p = document.createElement("p");
-      p.textContent = text;
+      p.textContent = uiText(text);
       return p;
     }
 
@@ -166,10 +171,10 @@
         var details = [];
         ["duration", "title", "description", "note"].forEach(function (key) {
           if (JSON.stringify(before[key]) !== JSON.stringify(after[key])) {
-            details.push(key + ": " + formatHistoryValue(before[key]) + " -> " + formatHistoryValue(after[key]));
+            details.push(uiText(key) + ": " + formatHistoryValue(before[key]) + " -> " + formatHistoryValue(after[key]));
           }
         });
-        return details.join("\n") || "Updated fields in the selected step.";
+        return details.join("\n") || uiText("Updated fields in the selected step.");
       }
       if (before !== undefined || after !== undefined) {
         if (before === undefined || before === null || before === "" || before === "n/a") {
@@ -180,22 +185,28 @@
         }
         return formatHistoryValue(before) + " -> " + formatHistoryValue(after);
       }
-      return change.reason || "Updated based on our discussion.";
+      return change.reason || uiText("Updated based on our discussion.");
+    }
+
+    function formatHistoryTitle(change) {
+      var title = String(change.title || change.kind || "Change");
+      var base = title.replace(/\s+(?:(?:duration|content|note) )?updated$/i, "");
+      return base !== title ? uiText("{title} updated", {title: uiText(base)}) : uiText(title);
     }
 
     function formatHistoryLocation(change) {
       if (change.location) {
-        return String(change.location);
+        return String(change.location).split(" > ").map(function (part) { return uiText(part); }).join(" > ");
       }
       var section = String(change.section || "lesson plan").replace(/_/g, " ");
       var title = String(change.title || "").replace(/\s+(?:duration|content|note) updated$/i, "");
-      return title ? "Lesson plan > " + section + " > " + title.replace(/ updated$/i, "") : "Lesson plan > " + section;
+      return uiText("Lesson Plan") + " > " + uiText(section) + (title ? " > " + uiText(title.replace(/ updated$/i, "")) : "");
     }
 
     function setText(id, text) {
       var element = document.getElementById(id);
       if (element) {
-        element.textContent = text || "";
+        element.textContent = uiText(text || "");
       }
     }
 
@@ -263,7 +274,7 @@
         block.className = "download-section-block";
 
         var heading = document.createElement("h4");
-        heading.textContent = section.title;
+        heading.textContent = section.title.replace(/^(\d+\. )(.+)$/, function (match, number, title) { return number + uiText(title); });
         block.appendChild(heading);
 
         if (section.type === "steps") {
@@ -275,7 +286,7 @@
             var left = document.createElement("div");
             left.className = "download-step-left";
             var title = document.createElement("strong");
-            title.textContent = (index + 1) + ". " + (step.title || "Step");
+            title.textContent = (index + 1) + ". " + uiText(step.title || "Step");
             left.appendChild(title);
             var duration = document.createElement("span");
             duration.className = "duration-pill";
@@ -284,7 +295,7 @@
             top.appendChild(left);
             var status = document.createElement("span");
             status.className = "status-pill";
-            status.textContent = step.status || "No major changes";
+            status.textContent = uiText(step.status || "No major changes");
             top.appendChild(status);
             stepRow.appendChild(top);
             if (step.description) {
@@ -320,7 +331,7 @@
       var changes = draft && Array.isArray(draft.changes) ? draft.changes : [];
       var list = document.getElementById("changeList");
       list.innerHTML = "";
-      setText("changeCount", changes.length + " changes");
+      setText("changeCount", uiText(changes.length === 1 ? "{count} change" : "{count} changes", {count: changes.length}));
       if (!changes.length) {
         list.appendChild(makeParagraph("No changes yet."));
         return;
@@ -329,7 +340,7 @@
         var item = document.createElement("div");
         item.className = "download-aside-item";
         var title = document.createElement("strong");
-        title.textContent = change.title || change.kind || "Change";
+        title.textContent = formatHistoryTitle(change);
         item.appendChild(title);
         var reasonText = String(change.reason || "").trim();
         if (!reasonText || reasonText === "Visible marker added because this step changed." ||
@@ -347,41 +358,50 @@
       var strengths = getInitialStrengths();
       var list = document.getElementById("strengthList");
       list.innerHTML = "";
-      setText("strengthCount", strengths.length + " strengths");
+      setText("strengthCount", uiText("{count} strengths", {count: strengths.length}));
+      document.getElementById("viewAllStrengthsButton").hidden = strengths.length === 0;
+      if (!strengths.length) {
+        list.appendChild(makeParagraph("No evidence-based strengths were identified in this analysis."));
+      }
       strengths.slice(0, 5).forEach(function (strength) {
         var item = document.createElement("div");
         item.className = "download-aside-item strength";
         var title = document.createElement("strong");
-        title.textContent = strength.title;
+        title.textContent = uiText(strength.title);
         item.appendChild(title);
         item.appendChild(makeParagraph(strength.text));
+        if (strength.evidence !== strength.text) item.appendChild(makeParagraph(uiText("Evidence:") + " " + strength.evidence));
+        if (strength.activity) item.appendChild(makeParagraph(uiText("Activity:") + " " + strength.activity));
         list.appendChild(item);
       });
     }
 
     function getInitialStrengths() {
-      return [
-        {
-          title: "Strong real-world connection",
-          text: "The topic is relevant and connected to students' lives. This makes the lesson meaningful and gives learners a clear reason to engage."
-        },
-        {
-          title: "Clear learning goals",
-          text: "The goals are specific and measurable. This helps learners understand what they should achieve and makes progress easier to assess."
-        },
-        {
-          title: "Good use of prior knowledge activation",
-          text: "Activating prior knowledge at the beginning. This creates a useful bridge to new content and helps learners connect the lesson to what they already know."
-        },
-        {
-          title: "Logical sequence of activities",
-          text: "The flow of the lesson is well structured. This supports a smooth progression from introduction to practice and keeps the learning process easy to follow."
-        },
-        {
-          title: "Variety of methods",
-          text: "The plan uses a good mix of teaching and learning methods. This supports different ways of learning and helps maintain attention throughout the lesson."
-        }
-      ];
+      var analysis = safeParse(window.localStorage.getItem("step2Analysis"), {}) || {};
+      var strengths = [];
+      var seen = new Set();
+      function text(value) { return typeof value === "string" ? value.trim() : ""; }
+      function add(title, note, evidence, activity) {
+        if (!note || !evidence) return;
+        var key = (note + "|" + evidence).replace(/\s+/g, " ").toLowerCase();
+        if (seen.has(key)) return;
+        seen.add(key);
+        strengths.push({title: title, text: note, evidence: evidence, activity: activity || ""});
+      }
+      // Scores alone do not establish a strength: require explicit praise and evidence.
+      (Array.isArray(analysis.categories) ? analysis.categories : []).forEach(function (category) {
+        if (!category) return;
+        (Array.isArray(category.items) ? category.items : []).forEach(function (item) {
+          if (!item) return;
+          add(text(category.title) || text(item.title), text(item.positive_note),
+            text(item.evidence) || text(item.citation && item.citation.cited_text), "");
+        });
+      });
+      (Array.isArray(analysis.computational_thinking) ? analysis.computational_thinking : []).forEach(function (item) {
+        if (!item || item.status !== "Present" || !text(item.activity)) return;
+        add(text(item.practice), text(item.positive_note) || text(item.evidence), text(item.evidence), text(item.activity));
+      });
+      return strengths;
     }
 
     function renderMeta() {
@@ -393,10 +413,10 @@
       setText("downloadTitle", draft.title || "Lesson Plan");
       var meta = draft.meta || {};
       setText("downloadMeta", [
-        meta.subjects && meta.subjects.length ? "Subject: " + formatTextList(meta.subjects) : "",
-        meta.gradeRange ? "Grade range: " + meta.gradeRange : "",
-        meta.ageRange ? "Age range: " + meta.ageRange : "",
-        meta.country ? "Country: " + meta.country : ""
+        meta.subjects && meta.subjects.length ? uiText("Subject:") + " " + formatTextList(meta.subjects) : "",
+        meta.gradeRange ? uiText("Grade range:") + " " + meta.gradeRange : "",
+        meta.ageRange ? uiText("Age range:") + " " + meta.ageRange : "",
+        meta.country ? uiText("Country:") + " " + uiText(meta.country) : ""
       ].filter(Boolean).join("  •  "));
     }
 
@@ -447,7 +467,7 @@
         var filename = format === "docx" ? "lesson-plan-final.docx" : "lesson-plan-final.pdf";
         var button = document.getElementById(buttonId);
         button.disabled = true;
-        setText("downloadStatus", "Creating " + format.toUpperCase() + "...");
+        setText("downloadStatus", uiText("Creating {format}...", {format: format.toUpperCase()}));
 
         fetch(endpoint, {
           method: "POST",
@@ -466,10 +486,10 @@
           })
           .then(function (blob) {
             triggerDownload(blob, filename);
-            setText("downloadStatus", format.toUpperCase() + " downloaded successfully.");
+            setText("downloadStatus", uiText("{format} downloaded successfully.", {format: format.toUpperCase()}));
           })
           .catch(function (error) {
-            setText("downloadStatus", error && error.message ? error.message : "Unable to export " + format.toUpperCase() + ".");
+            setText("downloadStatus", error && error.message ? error.message : uiText("Unable to export {format}.", {format: format.toUpperCase()}));
           })
           .finally(function () {
             button.disabled = false;
@@ -484,15 +504,14 @@
       changes.slice().reverse().forEach(function (change) {
         var line = document.createElement("div");
         line.className = "history-line";
-        var title = String(change.title || change.kind || "Change")
-          .replace(/\s+(?:duration|content|note) updated$/i, " updated");
+        var title = formatHistoryTitle(change);
         line.textContent = title + ", " + (change.time || "") + ": " + formatHistoryLocation(change) + " - " + formatChangeDetails(change);
         body.appendChild(line);
       });
       if (!changes.length) {
         var empty = document.createElement("div");
         empty.className = "history-empty";
-        empty.textContent = "No changes yet.";
+        empty.textContent = uiText("No changes yet.");
         body.appendChild(empty);
       }
     }
@@ -507,10 +526,14 @@
       setText("historyModalTitle", "Initial strengths");
       var body = document.getElementById("historyModalBody");
       body.innerHTML = "";
-      getInitialStrengths().forEach(function (strength) {
+      var strengths = getInitialStrengths();
+      if (!strengths.length) body.appendChild(makeParagraph("No evidence-based strengths were identified in this analysis."));
+      strengths.forEach(function (strength) {
         var line = document.createElement("div");
         line.className = "history-line strength-history-line";
-        line.textContent = strength.title + ": " + strength.text;
+        line.textContent = uiText(strength.title) + ": " + uiText(strength.text);
+        if (strength.evidence !== strength.text) line.appendChild(makeParagraph(uiText("Evidence:") + " " + strength.evidence));
+        if (strength.activity) line.appendChild(makeParagraph(uiText("Activity:") + " " + strength.activity));
         body.appendChild(line);
       });
     }
@@ -603,6 +626,5 @@
 
     start();
   </script>
-  <script src="js/i18n.js"></script>
 </body>
 </html>

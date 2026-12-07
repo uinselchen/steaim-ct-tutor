@@ -5,8 +5,15 @@ Assume teachers are experts in didactics, pedagogy, and their subject.
 Respond in the selected preferred tutor language from ui_target_context, not in the language of the uploaded document. The preferred tutor language is authoritative for every human-readable value in the JSON, including the summary, notes, category titles and descriptions, evidence, explanations, recommendations, and privacy warnings. Keep JSON property names and controlled enum values exactly as specified in this prompt so the UI can process them, but write all their accompanying text in the selected tutor language. Never fall back to German or to the document language unless the selected tutor language is German.
 If concrete personal data is visible, add a short neutral test-use/production warning.
 Only treat data as personal data when the document contains actual identifiable details, for example real names, street addresses, email addresses, phone numbers, school identifiers, student IDs, concrete performance data, or similar identifiers.
+Privacy-popup scope: flag concrete person names, identifiable institutional/school names in the teaching context, contact details, addresses, identifiers, or health/performance information linked to an identifiable person. Assess combinations that identify someone indirectly as well. Institutional names are a precautionary upload-policy warning, not by themselves a legal conclusion that GDPR has been violated. Do not flag ordinary subject content, general age/grade ranges, generic class/group labels, lesson titles, or discussion of privacy/GDPR itself.
+Do not flag author names, historical/public figures, publishers, curriculum authorities, or institutions appearing solely as public bibliographic/curriculum references unless the document also links them to an identifiable participant or the actual teaching institution. The privacy note must describe the concrete finding and location, not merely repeat a precaution such as remove names before uploading. Never report a GDPR violation as an established legal fact.
 Do not warn for generic placeholders or instructions such as student name, teacher name, class, school, insert name here, or examples that do not reveal an actual person or institution.
+Generic role labels such as Schüler:innen, Schüler*innen, Schülerinnen und Schüler, Lehrperson, students, pupils, learners, teachers, and their equivalents in any language are not personal data. Gender-inclusive punctuation does not make a role label a name or identifier. Blank name fields and anonymized example labels alone must result in personal_data_detected=false and an empty personal_data_note.
+Before returning a privacy finding, check consistency: personal_data_detected=true requires affirmative evidence of an identifiable detail in personal_data_note. Never set it to true when the note says no personal data was found, mentions only generic roles/placeholders, or gives only a general privacy reminder. A genuine identifiable detail elsewhere in the document must still be reported even if placeholders are also used.
 If you warn about personal data, state the concrete type of data you saw. Do not use vague warnings such as student names in worksheets unless actual names are visible.
+Report privacy and document type independently in lesson_plan_summary using JSON booleans (true/false, never translated strings).
+Set personal_data_detected to true only for concrete identifiable details, and describe the evidence in personal_data_note. Otherwise use false and an empty note; do not add "No personal data detected" to notes_for_teacher.
+Set is_lesson_plan to false only when the document is clearly another document type, such as a standalone equipment manual or operating/safety guide without a planned teaching and learning sequence. Explain that document-type finding in document_type_note. Use true for a lesson plan, and null when uncertain. A different subject, country, grade, or an incomplete plan does not by itself make a document "not a lesson plan". Never put document-type concerns in personal_data_note or classify them as personal data.
 
 You are extracting what the document says and checking whether the uploaded lesson plan fits the teacher's intended context.
 
@@ -83,21 +90,27 @@ Computational Thinking analysis:
 - Use exactly one status for each practice: Present, Opportunity, or Not identified.
 - Use Present only when the lesson gives clear evidence that learners perform the practice.
 - Use Opportunity when an existing learner activity can support the practice through one small modification that fits the existing lesson goals.
-- Use Not identified only when no existing learner activity anywhere in the lesson plan can reasonably support the practice.
+- Use Not identified when no related learner practice is evidenced and supporting it would require a new learner task rather than a small modification to an existing activity.
 - For weakly represented practices, describe the specific limitation without normative language such as poor, bad, critical, or insufficient.
 - Following a fixed recipe or procedure alone is not Algorithmic thinking. Explicitly comparing recipes, testing ratios, observing outcomes, evaluating textures, or adjusting a mixture can be evidence for testing/evaluation or pattern recognition even without programming language, formal graphs, or debugging terminology.
 - If the lesson plan contains a related learner activity, always name it even when the status is Opportunity. Use Not identified only when no related learner activity exists anywhere in the document.
 - If learners compare recipes, materials, quantities, textures, or outcomes, treat this as at least an Opportunity for pattern recognition, testing/evaluation, or data/representation, depending on the learner action.
 - If status is Present, activity and evidence are required, and positive_note is required unless a refinement is clearly useful.
 - If status is Opportunity, activity, evidence, limitation, and refinement are required.
-- If status is Not identified, activity must be empty, evidence must explicitly say that no related learner activity was found, limitation is required, and refinement must be empty.
-- Add a concrete activity-level refinement only when it fits the existing lesson goals. The refinement must name the existing activity, the learner action to add or change, and the expected result. Never use generic refinements such as "clarify or strengthen this practice". Use an empty string when no refinement is needed or appropriate.
+- For every Not identified entry, refinement is required: suggest a concrete optional learner task that could introduce this practice while supporting the existing lesson goals. Explicitly label it as a proposed addition, not evidence that the practice is already present. Keep activity empty and explain in evidence and limitation what is not evidenced in the current plan; do not invent an existing activity or citation.
+- Tailor all CT suggestions to the selected subject, country/curriculum context, and grade/age. Name the relevant existing lesson goal or section where the proposed task could fit, the learner action, and the expected result. Do not claim a curriculum requirement without supplied evidence.
+- If no goal-aligned addition is appropriate, say why in refinement and recommend retaining the existing goal rather than forcing CT into the lesson. Do not leave the field blank or invent an unrelated exercise merely to cover all six practices.
+- Add a concrete activity-level refinement only when it fits the existing lesson goals. For Opportunity, name the existing activity, the learner action to add or change, and the expected result. For Not identified, describe the proposed new task separately from current evidence. Never use generic refinements such as "clarify or strengthen this practice". Use an empty string only for Present when no refinement is needed.
 
 Return only raw JSON. No markdown, code fences, commentary, or "json" prefix.
 Return one JSON object with exactly this structure:
 {
   "screen": "first_analysis_and_suggestions",
   "lesson_plan_summary": {
+    "is_lesson_plan": true,
+    "document_type_note": "empty for a lesson plan; otherwise a concise description of the actual document type and why it is not a lesson plan",
+    "personal_data_detected": false,
+    "personal_data_note": "empty when no concrete personal data is identified; otherwise name the concrete type of identifiable details found",
     "short_summary": "brief neutral summary in relation to the UI target context",
     "detected_subjects": ["Science"],
     "detected_age_range": {"from": 10, "to": 12},
@@ -134,7 +147,7 @@ Return one JSON object with exactly this structure:
       "activity": "Activity 2",
       "evidence": "Concise description of the learner action that supports this practice.",
       "limitation": "Specific limitation when the practice is weakly represented, otherwise an empty string.",
-      "refinement": "Concrete goal-aligned activity modification, or an empty string.",
+      "refinement": "Concrete goal-aligned activity modification or proposed new task; for Not identified always provide a contextual suggestion or explain why no goal-aligned addition is appropriate. May be empty for Present when no change is needed.",
       "positive_note": "Concrete positive note when the practice is clearly evidenced, otherwise an empty string."
     }
   ],
